@@ -458,14 +458,7 @@ export function HomePage() {
       {/* CTA CONTATO */}
       <section className="section">
         <div className="container">
-          <div
-            className="card"
-            style={{
-              padding: '2.5rem',
-              textAlign: 'center',
-              borderColor: 'rgba(77, 163, 255, 0.35)',
-            }}
-          >
+          <div className="card cta-panel">
             <span className="eyebrow">Atendimento Direto</span>
             <h2 className="section-title" style={{ marginTop: '0.6rem' }}>
               Pronto para conhecer a {settings.brand_name}?
@@ -474,7 +467,7 @@ export function HomePage() {
               Tire dúvidas sobre filhotes disponíveis, ninhadas, linhagem e visitas agendadas em{' '}
               {settings.location_label}.
             </p>
-            <div style={{ display: 'flex', gap: '0.85rem', justifyContent: 'center', flexWrap: 'wrap' }}>
+            <div className="cta-panel__actions">
               <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp">
                 <MessageCircle size={17} aria-hidden="true" />
                 Conversar no WhatsApp
