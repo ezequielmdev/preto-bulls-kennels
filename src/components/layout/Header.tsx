@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Menu, MessageCircle, Shield, X } from 'lucide-react';
+import { Menu, MessageCircle, X } from 'lucide-react';
 import { BRAND_CONSTANTS } from '@/config/env';
 import { useSite } from '@/contexts/SiteContext';
 import { buildWhatsAppUrl, WHATSAPP_MESSAGES } from '@/utils/security';
@@ -92,14 +92,6 @@ export function Header() {
               <MessageCircle size={16} aria-hidden="true" />
               Falar no WhatsApp
             </a>
-            <Link
-              to="/admin"
-              onClick={() => setMenuOpen(false)}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', marginTop: '0.35rem' }}
-            >
-              <Shield size={15} aria-hidden="true" />
-              Área Administrativa
-            </Link>
           </nav>
         </div>
       )}

@@ -1,14 +1,33 @@
-import { Link } from 'react-router-dom';
-import { Instagram, MapPin, MessageCircle, ShieldCheck } from 'lucide-react';
+import { useRef } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Instagram, MapPin, MessageCircle } from 'lucide-react';
 import { BRAND_CONSTANTS } from '@/config/env';
 import { useSite } from '@/contexts/SiteContext';
 import { buildWhatsAppUrl, WHATSAPP_MESSAGES } from '@/utils/security';
 
+const ADMIN_UNLOCK_CLICKS = 7;
+const ADMIN_UNLOCK_WINDOW_MS = 3500;
+
 export function Footer() {
   const { settings, openCookieModal } = useSite();
+  const navigate = useNavigate();
+  const clickTimestampsRef = useRef<number[]>([]);
+
   const whatsappUrl = buildWhatsAppUrl(WHATSAPP_MESSAGES.general(), settings.whatsapp_number);
   const logoSrc = settings.logo_url || BRAND_CONSTANTS.defaultLogoPath;
   const year = new Date().getFullYear();
+
+  function handleSecretAdminTap() {
+    const now = Date.now();
+    const recent = clickTimestampsRef.current.filter((t) => now - t <= ADMIN_UNLOCK_WINDOW_MS);
+    recent.push(now);
+    clickTimestampsRef.current = recent;
+
+    if (recent.length >= ADMIN_UNLOCK_CLICKS) {
+      clickTimestampsRef.current = [];
+      navigate('/admin');
+    }
+  }
 
   return (
     <footer className="site-footer">
@@ -95,21 +114,15 @@ export function Footer() {
                   <span>{settings.instagram_handle}</span>
                 </a>
               </li>
-              <li style={{ marginTop: '0.5rem' }}>
-                <Link
-                  to="/admin"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem', color: '#93c5fd' }}
-                >
-                  <ShieldCheck size={15} aria-hidden="true" />
-                  <span>Painel Administrativo</span>
-                </Link>
-              </li>
             </ul>
           </div>
         </div>
 
         <div className="footer-bottom">
-          <span>
+          <span
+            onClick={handleSecretAdminTap}
+            style={{ userSelect: 'none' }}
+          >
             © {year} {settings.brand_name}. Todos os direitos reservados.
           </span>
           <span>Porto Alegre – RS • Criação Responsável de Pit Monster</span>
