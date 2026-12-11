@@ -33,21 +33,41 @@ export function Footer() {
     <footer className="site-footer" onCopy={(e) => e.preventDefault()}>
       <div className="container">
         <div className="footer-grid">
-          <div>
-            <div className="brand-lockup" style={{ marginBottom: '0.85rem' }}>
-              <img src={logoSrc} alt={settings.brand_name} className="brand-lockup__logo" />
+          <div className="footer-brand">
+            <div className="footer-brand__head">
+              <img src={logoSrc} alt={settings.brand_name} className="footer-brand__logo" />
               <div>
                 <div className="brand-lockup__name text-metallic">{settings.brand_name}</div>
                 <div className="brand-lockup__loc">{settings.location_label}</div>
               </div>
             </div>
-            <p className="text-muted" style={{ fontSize: '0.9rem', margin: 0 }}>
+            <p className="footer-brand__bio text-muted">
               {settings.subtitle}. Criação especializada em Pit Monster com foco em bem-estar animal e
               transparência.
             </p>
+            <div className="footer-brand__pills">
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-pill footer-pill--wa"
+              >
+                <MessageCircle size={15} aria-hidden="true" />
+                WhatsApp
+              </a>
+              <a
+                href={BRAND_CONSTANTS.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-pill footer-pill--ig"
+              >
+                <Instagram size={15} aria-hidden="true" />
+                {settings.instagram_handle}
+              </a>
+            </div>
           </div>
 
-          <div>
+          <div className="footer-col">
             <h2 className="footer-title">Navegação</h2>
             <ul className="footer-links">
               <li><Link to="/filhotes">Filhotes disponíveis</Link></li>
@@ -59,7 +79,7 @@ export function Footer() {
             </ul>
           </div>
 
-          <div>
+          <div className="footer-col">
             <h2 className="footer-title">Privacidade &amp; LGPD</h2>
             <ul className="footer-links">
               <li><Link to="/politica-de-privacidade">Política de Privacidade</Link></li>
@@ -70,14 +90,7 @@ export function Footer() {
                 <button
                   type="button"
                   onClick={openCookieModal}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    padding: 0,
-                    cursor: 'pointer',
-                    color: 'inherit',
-                    textAlign: 'left',
-                  }}
+                  className="footer-link-btn"
                 >
                   Preferências de Cookies
                 </button>
@@ -85,14 +98,11 @@ export function Footer() {
             </ul>
           </div>
 
-          <div>
+          <div className="footer-col footer-col--contact">
             <h2 className="footer-title">Atendimento</h2>
-            <ul className="footer-links">
-              <li
-                onClick={handleSecretAdminTap}
-                style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', userSelect: 'none' }}
-              >
-                <MapPin size={15} aria-hidden="true" />
+            <ul className="footer-links footer-contact-list">
+              <li onClick={handleSecretAdminTap} className="footer-contact-row">
+                <MapPin size={16} className="footer-contact-icon" aria-hidden="true" />
                 <span>{settings.location_label}</span>
               </li>
               <li>
@@ -100,9 +110,9 @@ export function Footer() {
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}
+                  className="footer-contact-row"
                 >
-                  <MessageCircle size={15} aria-hidden="true" />
+                  <MessageCircle size={16} className="footer-contact-icon footer-contact-icon--wa" aria-hidden="true" />
                   <span>WhatsApp: {BRAND_CONSTANTS.whatsappDisplay}</span>
                 </a>
               </li>
@@ -111,9 +121,9 @@ export function Footer() {
                   href={BRAND_CONSTANTS.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}
+                  className="footer-contact-row"
                 >
-                  <Instagram size={15} aria-hidden="true" />
+                  <Instagram size={16} className="footer-contact-icon" aria-hidden="true" />
                   <span>{settings.instagram_handle}</span>
                 </a>
               </li>

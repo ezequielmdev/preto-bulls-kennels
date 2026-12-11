@@ -920,8 +920,10 @@ textarea {
 
 /* Footer */
 .site-footer {
-  background: #020407;
-  border-top: 2px solid rgba(0, 194, 255, 0.35);
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(0, 180, 255, 0.1), transparent 55%),
+    #020407;
+  border-top: 2px solid rgba(0, 194, 255, 0.42);
   padding: 3.5rem 0 2rem;
   margin-top: 3rem;
   user-select: none;
@@ -936,20 +938,80 @@ textarea {
 
 .footer-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 2rem;
-  padding-bottom: 2rem;
+  grid-template-columns: 1.35fr 1fr 1fr 1.1fr;
+  gap: 2.25rem;
+  padding-bottom: 2.25rem;
   border-bottom: 1px solid var(--border-subtle);
+}
+
+.footer-brand__head {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 0.85rem;
+}
+
+.footer-brand__logo {
+  width: 62px;
+  height: 62px;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 14px rgba(0, 194, 255, 0.42));
+}
+
+.footer-brand__bio {
+  font-size: 0.88rem;
+  margin: 0;
+  line-height: 1.55;
+}
+
+.footer-brand__pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 1.05rem;
+}
+
+.footer-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.82rem;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-heading);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.footer-pill--wa {
+  background: rgba(22, 163, 74, 0.18);
+  border: 1px solid rgba(74, 222, 128, 0.42);
+  color: #86efac;
+}
+
+.footer-pill--ig {
+  background: rgba(0, 180, 255, 0.12);
+  border: 1px solid rgba(0, 194, 255, 0.38);
+  color: var(--blue-ice);
+}
+
+.footer-pill:hover {
+  transform: translateY(-1px);
 }
 
 .footer-title {
   font-family: var(--font-heading);
-  font-size: 0.82rem;
+  font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--blue-metal-bright);
-  margin: 0 0 0.85rem;
+  margin: 0 0 0.9rem;
+  padding-left: 0.55rem;
+  border-left: 2px solid var(--blue-metal-bright);
 }
 
 .footer-links {
@@ -958,14 +1020,45 @@ textarea {
   margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  font-size: 0.9rem;
+  gap: 0.52rem;
+  font-size: 0.88rem;
   color: var(--silver-mid);
 }
 
+.footer-links a,
+.footer-link-btn {
+  display: inline-block;
+  padding: 0.15rem 0;
+  transition: color 0.15s ease;
+}
+
+.footer-link-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: inherit;
+  text-align: left;
+}
+
 .footer-links a:hover,
-.footer-links button:hover {
+.footer-link-btn:hover {
   color: var(--white);
+}
+
+.footer-contact-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--silver-bright);
+}
+
+.footer-contact-icon {
+  color: var(--blue-metal-bright);
+  flex-shrink: 0;
+}
+
+.footer-contact-icon--wa {
+  color: #4ade80;
 }
 
 .footer-bottom {
@@ -973,7 +1066,7 @@ textarea {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.75rem;
-  padding-top: 1.25rem;
+  padding-top: 1.35rem;
   font-size: 0.82rem;
   color: var(--silver-dim);
 }
@@ -1379,21 +1472,94 @@ textarea {
     min-height: 46px;
   }
 
-  /* Rodapé com respiro inferior para nunca colidir com o botão flutuante do WhatsApp */
+  /* Rodapé mobile estruturado (Marca centralizada + 2 colunas de links + card Atendimento) */
   .site-footer {
-    padding: 2.5rem 0 calc(5.25rem + env(safe-area-inset-bottom, 0px));
+    padding: 2.25rem 0 calc(5.4rem + env(safe-area-inset-bottom, 0px));
     margin-top: 1.5rem;
   }
 
   .footer-grid {
-    grid-template-columns: 1fr;
-    gap: 1.65rem;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.1rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+    text-align: center;
+    padding: 1.35rem 1rem;
+    border-radius: var(--radius-md);
+    background: linear-gradient(160deg, rgba(12, 20, 34, 0.9), rgba(5, 8, 14, 0.95));
+    border: 1px solid rgba(0, 194, 255, 0.25);
+    border-top: 2px solid var(--blue-metal-bright);
+  }
+
+  .footer-brand__head {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-bottom: 0.65rem;
+  }
+
+  .footer-brand__logo {
+    width: 74px;
+    height: 74px;
+  }
+
+  .footer-brand__bio {
+    font-size: 0.84rem;
+    max-width: 340px;
+    margin: 0 auto;
+  }
+
+  .footer-brand__pills {
+    justify-content: center;
+    margin-top: 0.95rem;
+  }
+
+  .footer-col {
+    background: rgba(10, 16, 26, 0.72);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 1rem 0.85rem;
+  }
+
+  .footer-col--contact {
+    grid-column: 1 / -1;
+    border-color: rgba(0, 194, 255, 0.3);
+    background: linear-gradient(135deg, rgba(0, 180, 255, 0.08), rgba(8, 12, 20, 0.92));
+  }
+
+  .footer-title {
+    font-size: 0.72rem;
+    margin-bottom: 0.7rem;
+  }
+
+  .footer-links {
+    gap: 0.42rem;
+    font-size: 0.82rem;
+  }
+
+  .footer-contact-list {
+    gap: 0.55rem;
+  }
+
+  .footer-contact-row {
+    width: 100%;
+    padding: 0.42rem 0.6rem;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    font-size: 0.84rem;
   }
 
   .footer-bottom {
     flex-direction: column;
-    gap: 0.4rem;
-    font-size: 0.78rem;
+    align-items: center;
+    text-align: center;
+    gap: 0.35rem;
+    padding-top: 1.1rem;
+    font-size: 0.76rem;
   }
 
   /* Botão flutuante WhatsApp compacto com safe-area */
