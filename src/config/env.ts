@@ -9,7 +9,7 @@ export const BRAND_CONSTANTS = {
   whatsappDisplay: '(51) 98186-7645',
   whatsappNumber: '5551981867645',
   whatsappBaseUrl: 'https://wa.me/5551981867645',
-  defaultLogoPath: './brand/logo-preto-bulls.svg',
+  defaultLogoPath: `${import.meta.env.BASE_URL}brand/logo-preto-bulls.svg`,
 } as const;
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
