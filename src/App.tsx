@@ -1,7 +1,5 @@
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Link, Route, Routes } from 'react-router-dom';
-import { AdminGuard } from '@/components/admin/AdminGuard';
-import { AdminLayout } from '@/components/admin/AdminLayout';
 import { PublicLayout } from '@/components/layout/PublicLayout';
 import { ENV_CONFIG } from '@/config/env';
 import { AuthProvider } from '@/contexts/AuthContext';
@@ -21,7 +19,13 @@ import { CookiesPolicyPage } from '@/pages/public/CookiesPolicyPage';
 import { TermsOfUsePage } from '@/pages/public/TermsOfUsePage';
 import { LgpdRequestPage } from '@/pages/public/LgpdRequestPage';
 
-// Lazy-loaded Admin Pages (mantém o catálogo público leve e rápido)
+// Lazy-loaded Admin Shell & Pages (visitantes públicos nunca baixam código administrativo)
+const AdminGuard = lazy(() =>
+  import('@/components/admin/AdminGuard').then((m) => ({ default: m.AdminGuard })),
+);
+const AdminLayout = lazy(() =>
+  import('@/components/admin/AdminLayout').then((m) => ({ default: m.AdminLayout })),
+);
 const AdminLoginPage = lazy(() =>
   import('@/pages/admin/AdminLoginPage').then((m) => ({ default: m.AdminLoginPage })),
 );

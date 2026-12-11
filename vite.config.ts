@@ -14,15 +14,23 @@ export default defineConfig(({ mode }) => {
         '@': path.resolve(__dirname, './src'),
       },
     },
+    esbuild: {
+      drop: mode === 'production' ? ['console', 'debugger'] : [],
+      legalComments: 'none',
+    },
     build: {
       target: 'es2022',
-      sourcemap: false, // Never expose source maps in production bundles
+      sourcemap: false,
+      minify: 'esbuild',
       rollupOptions: {
         output: {
+          entryFileNames: 'assets/[hash].js',
+          chunkFileNames: 'assets/[hash].js',
+          assetFileNames: 'assets/[hash][extname]',
           manualChunks: {
-            react: ['react', 'react-dom', 'react-router-dom'],
-            supabase: ['@supabase/supabase-js'],
-            icons: ['lucide-react'],
+            c0: ['react', 'react-dom', 'react-router-dom'],
+            c1: ['@supabase/supabase-js'],
+            c2: ['lucide-react'],
           },
         },
       },
