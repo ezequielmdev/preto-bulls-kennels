@@ -105,27 +105,13 @@ export function Footer() {
                 <MapPin size={16} className="footer-contact-icon" aria-hidden="true" />
                 <span>{settings.location_label}</span>
               </li>
-              <li>
-                <a
-                  href={whatsappUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="footer-contact-row"
-                >
-                  <MessageCircle size={16} className="footer-contact-icon footer-contact-icon--wa" aria-hidden="true" />
-                  <span>WhatsApp: {BRAND_CONSTANTS.whatsappDisplay}</span>
-                </a>
+              <li className="footer-contact-row">
+                <MessageCircle size={16} className="footer-contact-icon footer-contact-icon--wa" aria-hidden="true" />
+                <span>WhatsApp: {BRAND_CONSTANTS.whatsappDisplay}</span>
               </li>
-              <li>
-                <a
-                  href={BRAND_CONSTANTS.instagramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="footer-contact-row"
-                >
-                  <Instagram size={16} className="footer-contact-icon" aria-hidden="true" />
-                  <span>{settings.instagram_handle}</span>
-                </a>
+              <li className="footer-contact-row">
+                <Instagram size={16} className="footer-contact-icon" aria-hidden="true" />
+                <span>{settings.instagram_handle}</span>
               </li>
             </ul>
           </div>
