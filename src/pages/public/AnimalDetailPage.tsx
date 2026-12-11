@@ -3,11 +3,13 @@ import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Calendar,
+  Check,
   CheckCircle2,
   Dna,
   FileCheck2,
   ImageOff,
   MessageCircle,
+  Share2,
   Stethoscope,
   Syringe,
 } from 'lucide-react';
@@ -25,6 +27,7 @@ export function AnimalDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedMediaIdx, setSelectedMediaIdx] = useState(0);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   useEffect(() => {
     if (!slug) return;
@@ -108,6 +111,30 @@ export function AnimalDetailPage() {
       ? WHATSAPP_MESSAGES.puppy(animal.name)
       : WHATSAPP_MESSAGES.adult(animal.name);
   const waUrl = buildWhatsAppUrl(waMessage, settings.whatsapp_number);
+
+  async function handleShareAnimal() {
+    if (!animal) return;
+    const shareUrl = window.location.href;
+    const shareTitle = `${animal.name} — ${settings.brand_name}`;
+    const shareText = `Conheça ${animal.name} (${LABELS.category[animal.category]} Pit Monster) na ${settings.brand_name}!`;
+
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+        return;
+      } catch {
+        // Usuário cancelou ou navegador recusou share nativo — cai no fallback abaixo
+      }
+    }
+
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2600);
+    } catch {
+      // Fallback silencioso
+    }
+  }
 
   return (
     <section className="section">
@@ -327,16 +354,27 @@ export function AnimalDetailPage() {
                 )}
               </div>
 
-              <a
-                href={waUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-whatsapp"
-                style={{ width: '100%' }}
-              >
-                <MessageCircle size={18} aria-hidden="true" />
-                Tenho interesse em {animal.name} (WhatsApp)
-              </a>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                <a
+                  href={waUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-whatsapp"
+                  style={{ width: '100%' }}
+                >
+                  <MessageCircle size={18} aria-hidden="true" />
+                  Tenho interesse em {animal.name} (WhatsApp)
+                </a>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  style={{ width: '100%' }}
+                  onClick={() => void handleShareAnimal()}
+                >
+                  {copiedLink ? <Check size={16} aria-hidden="true" /> : <Share2 size={16} aria-hidden="true" />}
+                  {copiedLink ? 'Link copiado para compartilhar!' : `Compartilhar ${animal.name}`}
+                </button>
+              </div>
 
               <p
                 className="text-muted"

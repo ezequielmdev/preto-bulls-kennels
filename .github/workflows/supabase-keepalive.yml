@@ -1,0 +1,32 @@
+name: Supabase Keep-Alive (Evita pausa no plano gratuito)
+
+on:
+  schedule:
+    # Executa a cada 4 dias ao meio-dia UTC para manter o banco gratuito sempre ativo
+    - cron: '0 12 */4 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consulta leve de leitura pública no Supabase
+        env:
+          SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_ANON_KEY" ]; then
+            echo "Variáveis VITE_SUPABASE_URL/VITE_SUPABASE_ANON_KEY não configuradas."
+            exit 0
+          fi
+          HTTP_CODE=$(curl -sS -o /dev/null -w "%{http_code}" \
+            "${SUPABASE_URL}/rest/v1/public_site_settings?select=id&limit=1" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}")
+          echo "Supabase keep-alive HTTP status: ${HTTP_CODE}"
+          if [ "$HTTP_CODE" -ne 200 ]; then
+            exit 1
+          fi
