@@ -88,7 +88,10 @@ export function Footer() {
           <div>
             <h2 className="footer-title">Atendimento</h2>
             <ul className="footer-links">
-              <li style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
+              <li
+                onClick={handleSecretAdminTap}
+                style={{ display: 'flex', alignItems: 'center', gap: '0.45rem', userSelect: 'none' }}
+              >
                 <MapPin size={15} aria-hidden="true" />
                 <span>{settings.location_label}</span>
               </li>
@@ -119,10 +122,7 @@ export function Footer() {
         </div>
 
         <div className="footer-bottom">
-          <span
-            onClick={handleSecretAdminTap}
-            style={{ userSelect: 'none' }}
-          >
+          <span>
             © {year} {settings.brand_name}. Todos os direitos reservados.
           </span>
           <span>Porto Alegre – RS • Criação Responsável de Pit Monster</span>

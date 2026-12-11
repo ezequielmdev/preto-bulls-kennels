@@ -58,14 +58,16 @@ describe('Interface Pública, LGPD e Proteção de Rotas Admin', () => {
     expect(screen.queryByRole('heading', { name: /Dashboard Administrativo/i })).not.toBeInTheDocument();
   });
 
-  it('oculta links públicos do painel admin e abre /admin após 7 cliques no copyright do rodapé', () => {
+  it('oculta links públicos do painel admin e abre /admin após 7 cliques em Porto Alegre – RS no Atendimento', () => {
     renderAt('/');
     expect(screen.queryByRole('link', { name: /Painel Administrativo/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Área Administrativa/i })).not.toBeInTheDocument();
 
-    const copyright = screen.getByText(/Todos os direitos reservados/i);
+    const atendimentoHeading = screen.getByRole('heading', { name: /Atendimento/i });
+    const atendimentoSection = atendimentoHeading.parentElement!;
+    const locationItem = atendimentoSection.querySelector('li')!;
     for (let i = 0; i < 7; i++) {
-      fireEvent.click(copyright);
+      fireEvent.click(locationItem);
     }
     expect(screen.queryByRole('heading', { level: 1, name: /PRETO BULLS KENNELS/i })).not.toBeInTheDocument();
   });
