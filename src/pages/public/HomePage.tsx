@@ -225,10 +225,10 @@ export function HomePage() {
             </div>
           ) : (
             <div className="empty-state">
-              <h3>Nenhum filhote publicado no momento</h3>
+              <h3>Nenhum filhote disponível no momento</h3>
               <p>
-                Novos filhotes são publicados diretamente pelo painel administrativo do canil. Entre em contato
-                pelo WhatsApp para consultar reservas e próximas ninhadas.
+                Entre em contato pelo WhatsApp para consultar reservas e previsão das próximas ninhadas da{' '}
+                {settings.brand_name}.
               </p>
               <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp btn-sm">
                 <MessageCircle size={15} aria-hidden="true" />
@@ -371,7 +371,7 @@ export function HomePage() {
           ) : (
             <div className="empty-state">
               <h3>Galeria em atualização</h3>
-              <p>As fotografias oficiais enviadas pelo proprietário no painel administrativo serão exibidas aqui.</p>
+              <p>Em breve novas fotografias oficiais do plantel e da estrutura do canil estarão disponíveis aqui.</p>
             </div>
           )}
         </div>
