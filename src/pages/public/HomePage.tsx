@@ -3,12 +3,13 @@ import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   Award,
+  Flame,
   HeartHandshake,
   Instagram,
   MapPin,
   MessageCircle,
+  Shield,
   ShieldCheck,
-  Sparkles,
 } from 'lucide-react';
 import { AnimalCard } from '@/components/common/AnimalCard';
 import { BRAND_CONSTANTS } from '@/config/env';
@@ -106,19 +107,19 @@ export function HomePage() {
         <div className="container hero__grid">
           <div>
             <span className="eyebrow">
-              <Sparkles size={14} aria-hidden="true" />
-              Pit Monster • Criação Especializada
+              <Flame size={14} aria-hidden="true" />
+              Pit Monster • Rio Grande do Sul
             </span>
             <h1 className="hero__title text-metallic">{settings.brand_name}</h1>
             <p className="hero__subtitle">{settings.subtitle}</p>
 
             <div className="hero__meta">
               <span>
-                <MapPin size={16} style={{ color: '#60a5fa' }} aria-hidden="true" />
+                <MapPin size={16} style={{ color: '#00c2ff' }} aria-hidden="true" />
                 {settings.location_label}
               </span>
               <span>
-                <Instagram size={16} style={{ color: '#60a5fa' }} aria-hidden="true" />
+                <Instagram size={16} style={{ color: '#00c2ff' }} aria-hidden="true" />
                 {settings.instagram_handle}
               </span>
             </div>
@@ -135,12 +136,15 @@ export function HomePage() {
           </div>
 
           <div className="hero__emblem-card">
-            <img src={logoSrc} alt={`Logotipo ${settings.brand_name}`} />
-            <p className="font-heading" style={{ margin: '0 0 0.45rem', fontWeight: 700, letterSpacing: '0.08em' }}>
-              {settings.brand_name}
+            <img src={logoSrc} alt={`Logotipo oficial ${settings.brand_name}`} />
+            <p
+              className="font-display text-metallic"
+              style={{ margin: '0 0 0.3rem', fontSize: '1.35rem', fontWeight: 700, letterSpacing: '0.1em' }}
+            >
+              PIT MONSTER • RS
             </p>
-            <p className="text-muted" style={{ fontSize: '0.9rem', margin: '0 0 1.25rem' }}>
-              Atendimento transparente direto com o criador em {settings.location_label}.
+            <p className="text-muted" style={{ fontSize: '0.88rem', margin: '0 0 1.2rem' }}>
+              Estrutura imponente, sangue de respeito e atendimento direto em {settings.location_label}.
             </p>
             <a
               href={whatsappUrl}
@@ -155,6 +159,40 @@ export function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* FAIXA PIT MONSTER */}
+      <div className="monster-strip">
+        <div className="container monster-strip__grid">
+          <div className="monster-pillar">
+            <Flame size={24} style={{ color: '#00c2ff', flexShrink: 0 }} aria-hidden="true" />
+            <div>
+              <strong>Pit Monster</strong>
+              <span>Estrutura pesada e presença marcante</span>
+            </div>
+          </div>
+          <div className="monster-pillar">
+            <Shield size={24} style={{ color: '#00c2ff', flexShrink: 0 }} aria-hidden="true" />
+            <div>
+              <strong>Criação Responsável</strong>
+              <span>Manejo sério e transparência real</span>
+            </div>
+          </div>
+          <div className="monster-pillar">
+            <Award size={24} style={{ color: '#00c2ff', flexShrink: 0 }} aria-hidden="true" />
+            <div>
+              <strong>Linhagem &amp; Pedigree</strong>
+              <span>Informações sempre documentadas</span>
+            </div>
+          </div>
+          <div className="monster-pillar">
+            <MapPin size={24} style={{ color: '#00c2ff', flexShrink: 0 }} aria-hidden="true" />
+            <div>
+              <strong>Porto Alegre – RS</strong>
+              <span>Orgulho gaúcho para todo o Brasil</span>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {/* APRESENTAÇÃO DO CANIL */}
       <section className="section">

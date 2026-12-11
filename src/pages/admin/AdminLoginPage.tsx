@@ -57,7 +57,8 @@ export function AdminLoginPage() {
               <img
                 src={BRAND_CONSTANTS.defaultLogoPath}
                 alt={BRAND_CONSTANTS.brandName}
-                style={{ width: '74px', height: '74px', margin: '0 auto 0.75rem' }}
+                className="logo-glow"
+                style={{ width: '112px', height: '112px', objectFit: 'contain', margin: '0 auto 0.85rem' }}
               />
               <h1 className="font-display text-metallic" style={{ margin: 0, fontSize: '1.45rem' }}>
                 Painel Administrativo

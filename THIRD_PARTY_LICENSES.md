@@ -30,11 +30,11 @@ Abaixo estão listadas as bibliotecas de código aberto, ícones e fontes utiliz
 
 | Fonte | Licença | Origem |
 | --- | --- | --- |
-| `Cinzel` | SIL Open Font License 1.1 (OFL) | Google Fonts |
+| `Oswald` | SIL Open Font License 1.1 (OFL) | Google Fonts |
 | `Montserrat` | SIL Open Font License 1.1 (OFL) | Google Fonts |
 | `Inter` | SIL Open Font License 1.1 (OFL) | Google Fonts |
 
 ## Mídias e Marca
 
-- **Emblema inicial (`public/brand/logo-preto-bulls.svg`):** vetor geométrico original criado para o projeto como marcador substituível pelo logotipo oficial fornecido pelo proprietário da PRETO BULLS KENNELS (via upload em `/admin/conteudo` ou substituição direta do arquivo).
+- **Logotipo oficial (`public/brand/logo-preto-bulls.png` e `favicon-preto-bulls.png`):** logotipo original fornecido pelo proprietário da PRETO BULLS KENNELS (tratado com fundo transparente para aplicação limpa sobre o tema escuro), também substituível via upload em `/admin/conteudo`.
 - **Fotografias de cães, estrutura, ninhadas e depoimentos:** nenhuma fotografia de terceiros foi embutida no repositório. Todas as fotografias deverão ser próprias ou devidamente autorizadas e enviadas exclusivamente pelo administrador autenticado para o Supabase Storage.
