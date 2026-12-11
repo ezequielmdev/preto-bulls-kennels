@@ -7,10 +7,9 @@
     <title>PRETO BULLS KENNELS — Redirecionando…</title>
     <script>
       (function () {
-        // Suporta GitHub Pages em domínio próprio (pathSegmentsToKeep = 0)
-        // ou em subpasta /repositorio/ (ajuste se publicar sem domínio próprio).
+        // Detecta automaticamente GitHub Pages em subpasta (*.github.io/repo/) vs domínio próprio
         var l = window.location;
-        var pathSegmentsToKeep = 0;
+        var pathSegmentsToKeep = l.hostname.endsWith('.github.io') ? 1 : 0;
         var basePath = l.pathname
           .split('/')
           .slice(0, 1 + pathSegmentsToKeep)
