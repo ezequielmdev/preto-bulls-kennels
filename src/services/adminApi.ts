@@ -727,17 +727,47 @@ export async function updateReservation(
   }
 }
 
-export async function anonymizeReservation(id: string): Promise<void> {
+export async function createPrivateDocumentSignedUrl(storagePath: string): Promise<string> {
+  if (!storagePath || storagePath.includes('..')) {
+    throw new Error('Caminho de documento inválido.');
+  }
   const supabase = requireSupabaseClient();
-  const { error } = await supabase.rpc('anonymize_reservation', { p_reservation_id: id });
+  const { data, error } = await supabase.storage
+    .from('private-documents')
+    .createSignedUrl(storagePath, 300);
+
+  if (error || !data?.signedUrl) {
+    throw new Error(toSafeUserError(error, 'Não foi possível gerar link temporário para este documento.'));
+  }
+  return data.signedUrl;
+}
+
+export async function deletePrivateDocumentPaths(paths: Array<string | null | undefined>): Promise<void> {
+  const cleanPaths = paths.filter((p): p is string => Boolean(p && !p.includes('..')));
+  if (cleanPaths.length === 0) return;
+  const supabase = requireSupabaseClient();
+  await supabase.storage.from('private-documents').remove(cleanPaths);
+}
+
+export async function anonymizeReservation(reservation: PuppyReservation): Promise<void> {
+  const supabase = requireSupabaseClient();
+  await deletePrivateDocumentPaths([
+    reservation.id_document_storage_path,
+    reservation.residence_proof_storage_path,
+  ]);
+  const { error } = await supabase.rpc('anonymize_reservation', { p_reservation_id: reservation.id });
   if (error) {
     throw new Error(toSafeUserError(error, 'Erro ao anonimizar reserva (LGPD).'));
   }
 }
 
-export async function deleteReservation(id: string): Promise<void> {
+export async function deleteReservation(reservation: PuppyReservation): Promise<void> {
   const supabase = requireSupabaseClient();
-  const { error } = await supabase.from('puppy_reservations').delete().eq('id', id);
+  await deletePrivateDocumentPaths([
+    reservation.id_document_storage_path,
+    reservation.residence_proof_storage_path,
+  ]);
+  const { error } = await supabase.from('puppy_reservations').delete().eq('id', reservation.id);
   if (error) {
     throw new Error(toSafeUserError(error, 'Erro ao excluir reserva.'));
   }

@@ -101,7 +101,7 @@ export function AnimalCard({ animal }: { animal: Animal }) {
         )}
 
         {priceFormatted && (
-          <p style={{ margin: 0, fontWeight: 800, color: '#67e8ff', fontSize: '1.12rem' }}>
+          <p style={{ margin: 0, fontWeight: 800, color: 'var(--accent-gold-bright)', fontSize: '1.12rem' }}>
             {priceFormatted}
           </p>
         )}

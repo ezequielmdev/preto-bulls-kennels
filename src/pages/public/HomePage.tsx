@@ -94,38 +94,47 @@ export function HomePage() {
   }, [isBackendConfigured]);
 
   const logoSrc = settings.logo_url || BRAND_CONSTANTS.defaultLogoPath;
+  const heroBgSrc = settings.hero_image_url || BRAND_CONSTANTS.defaultHeroImagePath;
   const whatsappUrl = buildWhatsAppUrl(WHATSAPP_MESSAGES.general(), settings.whatsapp_number);
   const visiblePlantel =
     plantelTab === 'todos' ? plantel : plantel.filter((d) => d.sex === plantelTab);
 
   return (
     <>
-      {/* 1. HERO CINEMATOGRÁFICO PIT MONSTER */}
+      {/* 1. HERO FOTOGRÁFICO PIT MONSTER */}
       <section className="hero">
-        {settings.hero_image_url && (
-          <img
-            src={settings.hero_image_url}
-            alt="Pit Monster oficial da Preto Bulls Kennels"
-            className="hero__bg-img"
-          />
-        )}
+        <img
+          src={heroBgSrc}
+          alt="Exemplar Pit Monster oficial da Preto Bulls Kennels"
+          className="hero__bg-img"
+        />
         <div className="hero__scrim" aria-hidden="true" />
-        <div className="container hero__grid">
-          <div>
-            <span className="eyebrow">
-              <Flame size={14} aria-hidden="true" />
-              Pit Monster • Rio Grande do Sul
-            </span>
-            <h1 className="hero__title text-metallic">{settings.brand_name}</h1>
+        <div className="container hero__content-wrap">
+          <div className="hero__copy">
+            <div className="hero__crest-row">
+              <img
+                src={logoSrc}
+                alt={`Logotipo oficial ${settings.brand_name}`}
+                className="hero__crest-logo"
+              />
+              <div>
+                <span className="eyebrow">
+                  <Flame size={14} aria-hidden="true" />
+                  Pit Monster • Rio Grande do Sul
+                </span>
+              </div>
+            </div>
+
+            <h1 className="hero__title">{settings.brand_name}</h1>
             <p className="hero__subtitle">{settings.subtitle}</p>
 
             <div className="hero__meta">
               <span>
-                <MapPin size={16} style={{ color: '#00c2ff' }} aria-hidden="true" />
+                <MapPin size={15} className="accent-icon" aria-hidden="true" />
                 {settings.location_label}
               </span>
               <span>
-                <Instagram size={16} style={{ color: '#00c2ff' }} aria-hidden="true" />
+                <Instagram size={15} className="accent-icon" aria-hidden="true" />
                 {settings.instagram_handle}
               </span>
             </div>
@@ -139,33 +148,16 @@ export function HomePage() {
                 <CalendarCheck size={16} aria-hidden="true" />
                 RESERVAR FILHOTE
               </Link>
-              <Link to="/contato" className="btn btn-secondary">
-                FALE CONOSCO
-              </Link>
+              <a
+                href={whatsappUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-whatsapp"
+              >
+                <MessageCircle size={16} aria-hidden="true" />
+                WHATSAPP
+              </a>
             </div>
-          </div>
-
-          <div className="hero__emblem-card">
-            <img src={logoSrc} alt={`Logotipo oficial ${settings.brand_name}`} />
-            <p
-              className="font-display text-metallic"
-              style={{ margin: '0 0 0.3rem', fontSize: '1.35rem', fontWeight: 700, letterSpacing: '0.1em' }}
-            >
-              PIT MONSTER • RS
-            </p>
-            <p className="text-muted" style={{ fontSize: '0.88rem', margin: '0 0 1.2rem' }}>
-              Genética selecionada, estrutura pesada e criação responsável em {settings.location_label}.
-            </p>
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-whatsapp"
-              style={{ width: '100%' }}
-            >
-              <MessageCircle size={17} aria-hidden="true" />
-              WhatsApp {BRAND_CONSTANTS.whatsappDisplay}
-            </a>
           </div>
         </div>
       </section>
@@ -174,28 +166,28 @@ export function HomePage() {
       <div className="monster-strip">
         <div className="container monster-strip__grid">
           <div className="monster-pillar">
-            <Flame size={24} style={{ color: '#00c2ff', flexShrink: 0 }} aria-hidden="true" />
+            <Flame size={24} className="accent-icon" style={{ flexShrink: 0 }} aria-hidden="true" />
             <div>
               <strong>Pit Monster</strong>
               <span>Estrutura pesada e presença marcante</span>
             </div>
           </div>
           <div className="monster-pillar">
-            <Crown size={24} style={{ color: '#00c2ff', flexShrink: 0 }} aria-hidden="true" />
+            <Crown size={24} className="accent-icon" style={{ flexShrink: 0 }} aria-hidden="true" />
             <div>
               <strong>Plantel Selecionado</strong>
               <span>Padreadores e Matrizes de impacto</span>
             </div>
           </div>
           <div className="monster-pillar">
-            <Shield size={24} style={{ color: '#00c2ff', flexShrink: 0 }} aria-hidden="true" />
+            <Shield size={24} className="accent-icon" style={{ flexShrink: 0 }} aria-hidden="true" />
             <div>
               <strong>Criação Responsável</strong>
               <span>Transparência e acompanhamento real</span>
             </div>
           </div>
           <div className="monster-pillar">
-            <MapPin size={24} style={{ color: '#00c2ff', flexShrink: 0 }} aria-hidden="true" />
+            <MapPin size={24} className="accent-icon" style={{ flexShrink: 0 }} aria-hidden="true" />
             <div>
               <strong>Porto Alegre – RS</strong>
               <span>Atendimento direto com o criador</span>
@@ -425,7 +417,7 @@ export function HomePage() {
           <div className="grid-cards">
             <div className="card">
               <div className="card__body">
-                <Award size={26} style={{ color: '#00c2ff' }} aria-hidden="true" />
+                <Award size={26} className="accent-icon" aria-hidden="true" />
                 <h3 className="font-heading" style={{ marginTop: '0.85rem' }}>Seleção e Estrutura</h3>
                 <p className="text-muted" style={{ marginBottom: 0 }}>
                   Trabalho voltado à tipicidade, estrutura musculosa, temperamento equilibrado e acompanhamento
@@ -435,7 +427,7 @@ export function HomePage() {
             </div>
             <div className="card">
               <div className="card__body">
-                <ShieldCheck size={26} style={{ color: '#00c2ff' }} aria-hidden="true" />
+                <ShieldCheck size={26} className="accent-icon" aria-hidden="true" />
                 <h3 className="font-heading" style={{ marginTop: '0.85rem' }}>Transparência Real</h3>
                 <p className="text-muted" style={{ marginBottom: 0 }}>
                   Informações de linhagem, pedigree, vacinação e acompanhamento veterinário são apresentadas
@@ -445,7 +437,7 @@ export function HomePage() {
             </div>
             <div className="card">
               <div className="card__body">
-                <HeartHandshake size={26} style={{ color: '#00c2ff' }} aria-hidden="true" />
+                <HeartHandshake size={26} className="accent-icon" aria-hidden="true" />
                 <h3 className="font-heading" style={{ marginTop: '0.85rem' }}>Suporte ao Tutor</h3>
                 <p className="text-muted" style={{ marginBottom: 0 }}>
                   Contato direto via WhatsApp para esclarecer dúvidas sobre disponibilidade, adaptação e rotina

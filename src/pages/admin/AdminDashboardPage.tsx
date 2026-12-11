@@ -86,7 +86,7 @@ export function AdminDashboardPage() {
             </div>
             <Link to="/admin/reservas" className="stat-card" style={{ display: 'block', borderColor: 'rgba(0, 194, 255, 0.5)' }}>
               <div className="stat-card__label">Reservas Pendentes</div>
-              <div className="stat-card__value" style={{ color: '#67e8ff' }}>
+              <div className="stat-card__value" style={{ color: 'var(--accent-gold-bright)' }}>
                 {metrics.pendingReservations}
               </div>
             </Link>

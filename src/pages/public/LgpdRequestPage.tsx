@@ -51,7 +51,7 @@ export function LgpdRequestPage() {
         <div className="grid-cards" style={{ marginBottom: '2rem' }}>
           <div className="card">
             <div className="card__body">
-              <Lock size={24} style={{ color: '#00c2ff' }} aria-hidden="true" />
+              <Lock size={24} style={{ color: 'var(--accent-gold-bright)' }} aria-hidden="true" />
               <h2 className="font-heading" style={{ fontSize: '1.02rem', marginTop: '0.75rem' }}>
                 Minimização de Dados
               </h2>
@@ -64,7 +64,7 @@ export function LgpdRequestPage() {
 
           <div className="card">
             <div className="card__body">
-              <Eye size={24} style={{ color: '#00c2ff' }} aria-hidden="true" />
+              <Eye size={24} style={{ color: 'var(--accent-gold-bright)' }} aria-hidden="true" />
               <h2 className="font-heading" style={{ fontSize: '1.02rem', marginTop: '0.75rem' }}>
                 Transparência e Cookies
               </h2>
@@ -77,7 +77,7 @@ export function LgpdRequestPage() {
 
           <div className="card">
             <div className="card__body">
-              <CheckCircle2 size={24} style={{ color: '#00c2ff' }} aria-hidden="true" />
+              <CheckCircle2 size={24} style={{ color: 'var(--accent-gold-bright)' }} aria-hidden="true" />
               <h2 className="font-heading" style={{ fontSize: '1.02rem', marginTop: '0.75rem' }}>
                 Autorização em Depoimentos
               </h2>
@@ -127,9 +127,9 @@ export function LgpdRequestPage() {
               </div>
               {dpoEmail && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.45rem' }}>
-                  <Mail size={15} style={{ color: '#00c2ff' }} aria-hidden="true" />
+                  <Mail size={15} style={{ color: 'var(--accent-gold-bright)' }} aria-hidden="true" />
                   <span>
-                    E-mail de privacidade: <a href={`mailto:${dpoEmail}`} style={{ color: '#7de8ff', textDecoration: 'underline' }}>{dpoEmail}</a>
+                    E-mail de privacidade: <a href={`mailto:${dpoEmail}`} style={{ color: 'var(--accent-gold-soft)', textDecoration: 'underline' }}>{dpoEmail}</a>
                   </span>
                 </div>
               )}

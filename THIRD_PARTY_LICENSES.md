@@ -37,4 +37,5 @@ Abaixo estão listadas as bibliotecas de código aberto, ícones e fontes utiliz
 ## Mídias e Marca
 
 - **Logotipo oficial (`public/brand/logo-preto-bulls.png` e `favicon-preto-bulls.png`):** logotipo original fornecido pelo proprietário da PRETO BULLS KENNELS (tratado com fundo transparente para aplicação limpa sobre o tema escuro), também substituível via upload em `/admin/conteudo`.
-- **Fotografias de cães, estrutura, ninhadas e depoimentos:** nenhuma fotografia de terceiros foi embutida no repositório. Todas as fotografias deverão ser próprias ou devidamente autorizadas e enviadas exclusivamente pelo administrador autenticado para o Supabase Storage.
+- **Imagem padrão do Hero (`public/brand/hero-pit-monster.jpg`):** arte fotográfica original gerada especificamente para o layout institucional Pit Monster do projeto, sem uso de fotografias de terceiros, podendo ser substituída a qualquer momento por fotografia real do canil em `/admin/conteudo`.
+- **Fotografias de cães do catálogo, plantel, ninhadas e depoimentos:** nenhuma fotografia de terceiros foi embutida no repositório. Todas as fotografias do plantel e filhotes deverão ser próprias ou devidamente autorizadas e enviadas exclusivamente pelo administrador autenticado para o Supabase Storage.

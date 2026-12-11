@@ -89,7 +89,7 @@ export function ContactPage() {
 
               <div className="alert">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem' }}>
-                  <MapPin size={17} style={{ color: '#60a5fa' }} aria-hidden="true" />
+                  <MapPin size={17} style={{ color: 'var(--accent-gold-bright)' }} aria-hidden="true" />
                   <strong>Localização</strong>
                 </div>
                 <p className="text-muted" style={{ margin: 0 }}>{settings.location_label}</p>
@@ -110,14 +110,14 @@ export function ContactPage() {
 
               <div className="alert">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem' }}>
-                  <Instagram size={17} style={{ color: '#60a5fa' }} aria-hidden="true" />
+                  <Instagram size={17} style={{ color: 'var(--accent-gold-bright)' }} aria-hidden="true" />
                   <strong>Instagram Oficial</strong>
                 </div>
                 <a
                   href={BRAND_CONSTANTS.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={{ color: '#93c5fd', textDecoration: 'underline' }}
+                  style={{ color: 'var(--accent-gold-soft)', textDecoration: 'underline' }}
                 >
                   {settings.instagram_handle}
                 </a>

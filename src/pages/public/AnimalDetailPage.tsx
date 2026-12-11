@@ -211,9 +211,9 @@ export function AnimalDetailPage() {
                       cursor: 'pointer',
                       border:
                         idx === selectedMediaIdx
-                          ? '2px solid #00c2ff'
-                          : '1px solid rgba(148, 163, 184, 0.25)',
-                      background: '#080c14',
+                          ? '2px solid var(--accent-gold-bright)'
+                          : '1px solid rgba(255, 255, 255, 0.18)',
+                      background: '#0c0d0f',
                     }}
                   >
                     {m.media_type === 'video' ? (
@@ -237,7 +237,7 @@ export function AnimalDetailPage() {
                   href={animal.video_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={{ textDecoration: 'underline', color: '#67e8ff' }}
+                  style={{ textDecoration: 'underline', color: 'var(--accent-gold-soft)' }}
                 >
                   Assistir vídeo externo
                 </a>
@@ -315,7 +315,7 @@ export function AnimalDetailPage() {
                     <span className="text-muted" style={{ fontSize: '0.72rem', display: 'block' }}>
                       NINHADA
                     </span>
-                    <Link to={`/ninhadas/${animal.litter.slug}`} style={{ color: '#67e8ff', fontWeight: 700 }}>
+                    <Link to={`/ninhadas/${animal.litter.slug}`} style={{ color: 'var(--accent-gold-bright)', fontWeight: 700 }}>
                       {animal.litter.name}
                     </Link>
                   </div>
@@ -323,7 +323,7 @@ export function AnimalDetailPage() {
               </div>
 
               {priceLabel && (
-                <p style={{ fontSize: '1.5rem', fontWeight: 800, color: '#67e8ff', margin: '0 0 1rem' }}>
+                <p style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--accent-gold-bright)', margin: '0 0 1rem' }}>
                   {priceLabel}
                 </p>
               )}
@@ -342,7 +342,7 @@ export function AnimalDetailPage() {
                 {animal.lineage_info && (
                   <div className="alert">
                     <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-                      <Dna size={16} style={{ color: '#00c2ff' }} aria-hidden="true" />
+                      <Dna size={16} style={{ color: 'var(--accent-gold-bright)' }} aria-hidden="true" />
                       Linhagem / Sangue
                     </strong>
                     <p className="text-muted" style={{ margin: '0.35rem 0 0', whiteSpace: 'pre-line' }}>
@@ -354,7 +354,7 @@ export function AnimalDetailPage() {
                 {animal.pedigree_documented && (
                   <div className="alert">
                     <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-                      <FileCheck2 size={16} style={{ color: '#00c2ff' }} aria-hidden="true" />
+                      <FileCheck2 size={16} style={{ color: 'var(--accent-gold-bright)' }} aria-hidden="true" />
                       Pedigree Documentado
                     </strong>
                     <p className="text-muted" style={{ margin: '0.35rem 0 0', whiteSpace: 'pre-line' }}>

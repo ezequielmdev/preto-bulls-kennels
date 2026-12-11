@@ -7,10 +7,12 @@ export interface FileValidationResult {
 
 const IMAGE_LIMIT_BYTES = 10 * 1024 * 1024; // 10 MB
 const VIDEO_LIMIT_BYTES = 15 * 1024 * 1024; // 15 MB
+const PRIVATE_DOC_LIMIT_BYTES = 8 * 1024 * 1024; // 8 MB
 export const MAX_FILES_PER_BATCH = 10;
 
 const ALLOWED_IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'webp']);
 const ALLOWED_VIDEO_EXTENSIONS = new Set(['mp4', 'webm']);
+const ALLOWED_DOCUMENT_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'webp', 'pdf']);
 
 /**
  * Verifica a assinatura binária real (magic bytes) do arquivo.
@@ -62,7 +64,52 @@ export function detectMimeFromMagicBytes(bytes: Uint8Array): { mime: string; ext
     return { mime: 'video/webm', ext: 'webm' };
   }
 
+  // PDF: %PDF-
+  if (bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46) {
+    return { mime: 'application/pdf', ext: 'pdf' };
+  }
+
   return null;
+}
+
+/**
+ * Valida documentos privados (RG/CPF/CNH e Comprovante de Residência) enviados na reserva.
+ * Permite apenas JPG, PNG, WebP ou PDF legítimos verificados por magic bytes (máx. 8 MB).
+ */
+export async function validatePrivateDocumentFile(file: File): Promise<FileValidationResult> {
+  const fileName = file.name || '';
+  const parts = fileName.split('.');
+  const rawExt = parts.length > 1 ? parts[parts.length - 1].toLowerCase() : '';
+
+  if (!ALLOWED_DOCUMENT_EXTENSIONS.has(rawExt)) {
+    return {
+      valid: false,
+      error: 'Formato não permitido. Envie foto (JPG, PNG, WebP) ou PDF do documento.',
+    };
+  }
+
+  if (file.size <= 0 || file.size > PRIVATE_DOC_LIMIT_BYTES) {
+    return {
+      valid: false,
+      error: 'O documento deve ter no máximo 8 MB.',
+    };
+  }
+
+  const headerSlice = await file.slice(0, 16).arrayBuffer();
+  const signature = detectMimeFromMagicBytes(new Uint8Array(headerSlice));
+
+  if (!signature || (!signature.mime.startsWith('image/') && signature.mime !== 'application/pdf')) {
+    return {
+      valid: false,
+      error: 'Arquivo inválido. Envie uma foto nítida (JPG, PNG, WebP) ou arquivo PDF válido.',
+    };
+  }
+
+  return {
+    valid: true,
+    detectedMime: signature.mime,
+    extension: signature.ext,
+  };
 }
 
 export async function validateMediaFile(

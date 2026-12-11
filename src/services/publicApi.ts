@@ -377,14 +377,30 @@ export async function submitContactMessage(payload: {
 
 export async function submitReservationRequest(payload: {
   customerName: string;
+  customerEmail: string;
+  customerCpf: string;
+  customerRg: string;
+  customerBirthDate: string;
   customerWhatsapp: string;
-  customerEmail?: string;
+  customerLandline?: string;
+  addressStreet: string;
+  addressNeighborhood: string;
+  addressZip: string;
+  addressComplement?: string;
   customerCity: string;
+  addressState: string;
+  idDocumentFile: File;
+  residenceProofFile: File;
   interestType: ReservationInterestType;
   animalId?: string;
   litterId?: string;
+  puppyQuantity: number;
+  animalName: string;
+  puppyBreed: string;
   preferredSex: PreferredSex;
-  preferredColor?: string;
+  preferredColor: string;
+  deliveryMethod: string;
+  paymentMethod: string;
   notes?: string;
   lgpdAcknowledged: boolean;
   turnstileToken?: string;
@@ -392,17 +408,48 @@ export async function submitReservationRequest(payload: {
 }): Promise<{ ok: boolean; protocolCode: string; message: string }> {
   if (!isSupabaseConfigured()) {
     throw new Error(
-      'O envio da pré-reserva requer a configuração do Supabase. Você pode reservar diretamente pelo WhatsApp (51) 98186-7645.',
+      'O envio da ficha de reserva requer a configuração do Supabase. Você pode reservar diretamente pelo WhatsApp (51) 98186-7645.',
     );
   }
 
+  const formData = new FormData();
+  formData.append('customerName', payload.customerName);
+  formData.append('customerEmail', payload.customerEmail);
+  formData.append('customerCpf', payload.customerCpf);
+  formData.append('customerRg', payload.customerRg);
+  formData.append('customerBirthDate', payload.customerBirthDate);
+  formData.append('customerWhatsapp', payload.customerWhatsapp);
+  if (payload.customerLandline) formData.append('customerLandline', payload.customerLandline);
+  formData.append('addressStreet', payload.addressStreet);
+  formData.append('addressNeighborhood', payload.addressNeighborhood);
+  formData.append('addressZip', payload.addressZip);
+  if (payload.addressComplement) formData.append('addressComplement', payload.addressComplement);
+  formData.append('customerCity', payload.customerCity);
+  formData.append('addressState', payload.addressState);
+  formData.append('idDocumentFile', payload.idDocumentFile);
+  formData.append('residenceProofFile', payload.residenceProofFile);
+  formData.append('interestType', payload.interestType);
+  if (payload.animalId) formData.append('animalId', payload.animalId);
+  if (payload.litterId) formData.append('litterId', payload.litterId);
+  formData.append('puppyQuantity', String(payload.puppyQuantity));
+  formData.append('animalName', payload.animalName);
+  formData.append('puppyBreed', payload.puppyBreed);
+  formData.append('preferredSex', payload.preferredSex);
+  formData.append('preferredColor', payload.preferredColor);
+  formData.append('deliveryMethod', payload.deliveryMethod);
+  formData.append('paymentMethod', payload.paymentMethod);
+  if (payload.notes) formData.append('notes', payload.notes);
+  formData.append('lgpdAcknowledged', String(payload.lgpdAcknowledged));
+  if (payload.turnstileToken) formData.append('turnstileToken', payload.turnstileToken);
+  if (payload.website) formData.append('website', payload.website);
+
   const supabase = getSupabaseClient()!;
   const { data, error } = await supabase.functions.invoke('public-reservation', {
-    body: payload,
+    body: formData,
   });
 
   if (error) {
-    throw new Error(toSafeUserError(error, 'Não foi possível registrar sua pré-reserva. Tente pelo WhatsApp.'));
+    throw new Error(toSafeUserError(error, 'Não foi possível registrar sua reserva. Tente pelo WhatsApp.'));
   }
   if (data?.error) {
     throw new Error(String(data.error));
@@ -412,7 +459,7 @@ export async function submitReservationRequest(payload: {
     protocolCode: String(data?.protocolCode ?? 'REGISTRADA'),
     message: String(
       data?.message ??
-        'Pré-reserva registrada com sucesso! Nossa equipe entrará em contato pelo WhatsApp.',
+        'Reserva registrada com sucesso! Nossa equipe entrará em contato pelo WhatsApp.',
     ),
   };
 }

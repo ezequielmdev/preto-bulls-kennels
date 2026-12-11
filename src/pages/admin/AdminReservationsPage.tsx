@@ -1,16 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
-import { CalendarCheck, MessageCircle, Save, Shield, Trash2 } from 'lucide-react';
+import { CalendarCheck, ExternalLink, FileText, Lock, MessageCircle, Save, Shield, Trash2 } from 'lucide-react';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { useAuth } from '@/contexts/AuthContext';
 import { useSeo } from '@/hooks/useSeo';
 import {
   anonymizeReservation,
+  createPrivateDocumentSignedUrl,
   deleteReservation,
   fetchAdminReservations,
   updateReservation,
 } from '@/services/adminApi';
 import type { PuppyReservation, ReservationStatus } from '@/types/domain';
-import { formatDateTimePtBr, LABELS } from '@/utils/format';
+import { formatDatePtBr, formatDateTimePtBr, LABELS } from '@/utils/format';
 import { buildWhatsAppUrl } from '@/utils/security';
 
 const STATUS_FILTERS: Array<'todas' | ReservationStatus> = [
@@ -29,6 +30,7 @@ export function AdminReservationsPage() {
   const [filterStatus, setFilterStatus] = useState<'todas' | ReservationStatus>('todas');
   const [notesDraft, setNotesDraft] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
+  const [openingDoc, setOpeningDoc] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<PuppyReservation | null>(null);
@@ -86,11 +88,26 @@ export function AdminReservationsPage() {
     }
   }
 
+  async function handleOpenPrivateDocument(storagePath: string, key: string) {
+    setError(null);
+    setOpeningDoc(key);
+    try {
+      const signedUrl = await createPrivateDocumentSignedUrl(storagePath);
+      window.open(signedUrl, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Não foi possível abrir o documento privado.');
+    } finally {
+      setOpeningDoc(null);
+    }
+  }
+
   async function handleAnonymize(item: PuppyReservation) {
     setError(null);
     try {
-      await anonymizeReservation(item.id);
-      setFeedback(`Dados pessoais da reserva ${item.protocol_code} anonimizados conforme LGPD.`);
+      await anonymizeReservation(item);
+      setFeedback(
+        `Dados pessoais e documentos privados da reserva ${item.protocol_code} anonimizados e removidos conforme LGPD.`,
+      );
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao anonimizar reserva.');
@@ -100,9 +117,9 @@ export function AdminReservationsPage() {
   async function confirmDelete() {
     if (!deleteTarget) return;
     try {
-      await deleteReservation(deleteTarget.id);
+      await deleteReservation(deleteTarget);
       setDeleteTarget(null);
-      setFeedback('Reserva removida.');
+      setFeedback('Reserva e documentos associados removidos permanentemente.');
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao excluir reserva.');
@@ -114,12 +131,15 @@ export function AdminReservationsPage() {
   return (
     <div className="form-stack">
       <div>
-        <h1 className="font-heading" style={{ margin: 0, fontSize: '1.55rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <CalendarCheck size={22} style={{ color: '#00c2ff' }} aria-hidden="true" />
+        <h1
+          className="font-heading"
+          style={{ margin: 0, fontSize: '1.55rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+        >
+          <CalendarCheck size={22} className="accent-icon" aria-hidden="true" />
           Painel de Reservas de Filhotes
         </h1>
         <p className="text-muted" style={{ margin: '0.25rem 0 0' }}>
-          Todas as solicitações enviadas pela página pública <code>/reserva</code> aparecem automaticamente aqui.
+          Todas as fichas completas e documentos privados enviados em <code>/reserva</code> aparecem aqui.
         </p>
       </div>
 
@@ -140,25 +160,35 @@ export function AdminReservationsPage() {
       {error && <div className="alert alert--error">{error}</div>}
 
       {loading ? (
-        <p className="text-muted">Carregando solicitações de reserva…</p>
+        <p className="text-muted">Carregando fichas de reserva…</p>
       ) : visible.length === 0 ? (
         <div className="empty-state">
           <h2>Nenhuma reserva neste filtro</h2>
-          <p>Quando um interessado preencher o formulário em /reserva, a solicitação aparecerá aqui com protocolo.</p>
+          <p>Quando um interessado preencher a ficha em /reserva, o dossiê completo aparecerá aqui com protocolo.</p>
         </div>
       ) : (
         <div className="form-stack">
           {visible.map((res) => {
             const digits = res.customer_whatsapp.replace(/\D/g, '');
             const waTarget = digits.length >= 10 ? (digits.startsWith('55') ? digits : `55${digits}`) : '';
-            const replyText = `Olá ${res.customer_name}! Aqui é da PRETO BULLS KENNELS sobre a sua pré-reserva ${res.protocol_code}.`;
+            const replyText = `Olá ${res.customer_name}! Aqui é da PRETO BULLS KENNELS sobre a sua reserva ${res.protocol_code} (${res.animal_name || 'Filhote Pit Monster'}).`;
 
             return (
               <div key={res.id} className="card">
-                <div className="card__body form-stack" style={{ gap: '0.75rem' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: '0.5rem', alignItems: 'center' }}>
+                <div className="card__body form-stack" style={{ gap: '0.85rem' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      flexWrap: 'wrap',
+                      gap: '0.5rem',
+                      alignItems: 'center',
+                    }}
+                  >
                     <div>
-                      <strong style={{ color: '#67e8ff', fontSize: '0.96rem' }}>{res.protocol_code}</strong>
+                      <strong style={{ color: 'var(--accent-gold-bright)', fontSize: '1rem' }}>
+                        {res.protocol_code}
+                      </strong>
                       <span className="text-muted" style={{ marginLeft: '0.65rem', fontSize: '0.8rem' }}>
                         {formatDateTimePtBr(res.created_at)}
                       </span>
@@ -168,10 +198,10 @@ export function AdminReservationsPage() {
                       value={res.status}
                       onChange={(e) => void handleStatusChange(res, e.target.value as ReservationStatus)}
                       style={{
-                        background: '#060a10',
-                        border: '1px solid rgba(0, 194, 255, 0.4)',
+                        background: '#0b0c0e',
+                        border: '1px solid rgba(245, 184, 50, 0.45)',
                         borderRadius: 6,
-                        padding: '0.4rem 0.65rem',
+                        padding: '0.42rem 0.7rem',
                         fontWeight: 700,
                       }}
                     >
@@ -183,36 +213,99 @@ export function AdminReservationsPage() {
                     </select>
                   </div>
 
-                  <div className="form-grid" style={{ gap: '0.5rem', fontSize: '0.9rem' }}>
-                    <div>
-                      <strong>Cliente:</strong> {res.customer_name}
+                  {/* Dossiê estruturado em 4 blocos */}
+                  <div className="dossier-grid">
+                    <div className="dossier-box">
+                      <h3>Dados do Proprietário</h3>
+                      <div><strong>Nome:</strong> {res.customer_name}</div>
+                      {res.customer_email && <div><strong>E-mail:</strong> {res.customer_email}</div>}
+                      {res.customer_cpf && <div><strong>CPF:</strong> {res.customer_cpf}</div>}
+                      {res.customer_rg && <div><strong>RG:</strong> {res.customer_rg}</div>}
+                      {res.customer_birth_date && (
+                        <div><strong>Nascimento:</strong> {formatDatePtBr(res.customer_birth_date)}</div>
+                      )}
+                      <div><strong>Celular / WhatsApp:</strong> {res.customer_whatsapp}</div>
+                      {res.customer_landline && <div><strong>Tel. Residencial:</strong> {res.customer_landline}</div>}
                     </div>
-                    <div>
-                      <strong>WhatsApp:</strong> {res.customer_whatsapp}
-                    </div>
-                    <div>
-                      <strong>Cidade / UF:</strong> {res.customer_city}
-                    </div>
-                    {res.customer_email && (
+
+                    <div className="dossier-box">
+                      <h3>Endereço de Entrega / Contrato</h3>
+                      {res.address_street && <div><strong>Endereço:</strong> {res.address_street}</div>}
+                      {res.address_neighborhood && <div><strong>Bairro:</strong> {res.address_neighborhood}</div>}
+                      {res.address_complement && <div><strong>Complemento:</strong> {res.address_complement}</div>}
                       <div>
-                        <strong>E-mail:</strong> {res.customer_email}
+                        <strong>Cidade / Estado:</strong> {res.customer_city}
+                        {res.address_state ? ` (${res.address_state})` : ''}
                       </div>
-                    )}
-                    <div>
-                      <strong>Interesse:</strong> {LABELS.reservationInterest[res.interest_type]}
-                      {res.animal_name ? ` — Filhote: ${res.animal_name}` : ''}
-                      {res.litter_name ? ` — Ninhada: ${res.litter_name}` : ''}
+                      {res.address_zip && <div><strong>CEP:</strong> {res.address_zip}</div>}
                     </div>
-                    <div>
-                      <strong>Preferência:</strong> {LABELS.preferredSex[res.preferred_sex]}
-                      {res.preferred_color ? ` • Cor: ${res.preferred_color}` : ''}
+
+                    <div className="dossier-box">
+                      <h3>Dados do Filhote</h3>
+                      <div><strong>Quantidade:</strong> {res.puppy_quantity ?? 1}</div>
+                      <div>
+                        <strong>Filhote / Referência:</strong> {res.animal_name || LABELS.reservationInterest[res.interest_type]}
+                        {res.litter_name ? ` — Ninhada: ${res.litter_name}` : ''}
+                      </div>
+                      {res.puppy_breed && <div><strong>Raça:</strong> {res.puppy_breed}</div>}
+                      <div>
+                        <strong>Sexo:</strong> {LABELS.preferredSex[res.preferred_sex]}
+                        {res.preferred_color ? ` • Cor: ${res.preferred_color}` : ''}
+                      </div>
+                      {res.delivery_method && <div><strong>Entrega:</strong> {res.delivery_method}</div>}
+                    </div>
+
+                    <div className="dossier-box">
+                      <h3>Pagamento &amp; Documentos Privados</h3>
+                      {res.payment_method && <div><strong>Forma de pagamento:</strong> {res.payment_method}</div>}
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', marginTop: '0.35rem' }}>
+                        {res.id_document_storage_path ? (
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            disabled={openingDoc === `${res.id}-id`}
+                            onClick={() =>
+                              void handleOpenPrivateDocument(res.id_document_storage_path!, `${res.id}-id`)
+                            }
+                          >
+                            <Lock size={13} aria-hidden="true" />
+                            {openingDoc === `${res.id}-id` ? 'Gerando link seguro…' : 'Abrir RG / CPF / CNH'}
+                            <ExternalLink size={12} aria-hidden="true" />
+                          </button>
+                        ) : (
+                          <span className="text-muted" style={{ fontSize: '0.78rem' }}>
+                            RG/CPF/CNH não anexado ou já removido.
+                          </span>
+                        )}
+
+                        {res.residence_proof_storage_path ? (
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            disabled={openingDoc === `${res.id}-res`}
+                            onClick={() =>
+                              void handleOpenPrivateDocument(res.residence_proof_storage_path!, `${res.id}-res`)
+                            }
+                          >
+                            <FileText size={13} aria-hidden="true" />
+                            {openingDoc === `${res.id}-res`
+                              ? 'Gerando link seguro…'
+                              : 'Abrir Comprovante de Residência'}
+                            <ExternalLink size={12} aria-hidden="true" />
+                          </button>
+                        ) : (
+                          <span className="text-muted" style={{ fontSize: '0.78rem' }}>
+                            Comprovante de residência não anexado ou já removido.
+                          </span>
+                        )}
+                      </div>
                     </div>
                   </div>
 
                   {res.notes && (
-                    <div className="alert" style={{ margin: 0, padding: '0.7rem 0.9rem' }}>
+                    <div className="alert" style={{ margin: 0, padding: '0.75rem 0.95rem' }}>
                       <strong style={{ fontSize: '0.8rem', display: 'block', marginBottom: '0.2rem' }}>
-                        Observações do interessado:
+                        Informações adicionais do cliente:
                       </strong>
                       <span>{res.notes}</span>
                     </div>
@@ -226,7 +319,7 @@ export function AdminReservationsPage() {
                         type="text"
                         value={notesDraft[res.id] ?? ''}
                         onChange={(e) => setNotesDraft((prev) => ({ ...prev, [res.id]: e.target.value }))}
-                        placeholder="Ex: Posição #2 na fila, contato feito via WhatsApp…"
+                        placeholder="Ex: Documentos conferidos, sinal PIX confirmado, entrega agendada…"
                         style={{ flex: 1, minWidth: '220px' }}
                       />
                       <button
@@ -256,7 +349,7 @@ export function AdminReservationsPage() {
                         className="btn btn-secondary btn-sm"
                         onClick={() => void handleAnonymize(res)}
                       >
-                        <Shield size={13} /> Anonimizar (LGPD)
+                        <Shield size={13} /> Anonimizar e Apagar Docs (LGPD)
                       </button>
                     )}
                     {profile?.role === 'super_admin' && (
@@ -278,8 +371,8 @@ export function AdminReservationsPage() {
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}
-        title="Excluir registro de reserva?"
-        description={`A solicitação ${deleteTarget?.protocol_code} será removida permanentemente do banco de dados.`}
+        title="Excluir ficha de reserva e documentos?"
+        description={`A reserva ${deleteTarget?.protocol_code} e os documentos privados anexados serão removidos permanentemente.`}
         onConfirm={() => void confirmDelete()}
         onCancel={() => setDeleteTarget(null)}
       />

@@ -81,9 +81,16 @@ describe('Interface Pública, LGPD e Proteção de Rotas Admin', () => {
     expect(screen.getByRole('tab', { name: /Matrizes/i })).toBeInTheDocument();
   });
 
-  it('renderiza a página de Pré-Reserva (/reserva) com etapas, formulário e ciência LGPD', () => {
+  it('renderiza a página de Reserva (/reserva) com acordeões, dados do proprietário, documentos, filhote e pagamento', () => {
     renderAt('/reserva');
-    expect(screen.getByRole('heading', { level: 1, name: /Reserve seu Pit Monster/i })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Enviar solicitação de pré-reserva/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: /Reserva de Filhote/i })).toBeInTheDocument();
+    expect(screen.getByText(/Reserva de filhote \(Clique para ler\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Entrega do filhote \(Clique para ler\)/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/CPF \(obrigatório\)/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Foto do RG, CPF ou CNH/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/Foto do Comprovante de Residência/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/RAÇA DO FILHOTE/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/FORMA DO PAGAMENTO/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /ENVIAR RESERVA/i })).toBeInTheDocument();
   });
 });

@@ -123,23 +123,50 @@ export const lgpdRequestFormSchema = z.object({
 
 export const reservationFormSchema = z.object({
   customerName: z.string().trim().min(2, 'Informe seu nome completo.').max(120),
+  customerEmail: z.string().trim().email('Informe um e-mail válido.').max(254),
+  customerCpf: z
+    .string()
+    .trim()
+    .refine((v) => v.replace(/\D/g, '').length === 11, 'Informe um CPF válido com 11 dígitos.'),
+  customerRg: z.string().trim().min(4, 'Informe o número do seu RG.').max(30),
+  customerBirthDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Informe uma data de nascimento válida.')
+    .refine((val) => {
+      const d = new Date(`${val}T00:00:00`);
+      const today = new Date();
+      return d <= today && d >= new Date('1910-01-01T00:00:00');
+    }, 'Informe uma data de nascimento válida.'),
   customerWhatsapp: z
     .string()
     .trim()
-    .refine((v) => v.replace(/\D/g, '').length >= 10, 'Informe um WhatsApp com DDD válido.'),
-  customerEmail: z
+    .refine((v) => v.replace(/\D/g, '').length >= 10, 'Informe seu telefone celular com DDD.'),
+  customerLandline: z.string().trim().max(40).optional(),
+  addressStreet: z.string().trim().min(3, 'Informe seu endereço completo (rua e número).').max(180),
+  addressNeighborhood: z.string().trim().min(2, 'Informe seu bairro.').max(120),
+  addressZip: z
     .string()
     .trim()
-    .optional()
-    .refine((v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Informe um e-mail válido ou deixe em branco.'),
-  customerCity: z.string().trim().min(2, 'Informe sua cidade e estado (ex: Porto Alegre – RS).').max(120),
+    .refine((v) => v.replace(/\D/g, '').length === 8, 'Informe um CEP válido com 8 dígitos.'),
+  addressComplement: z.string().trim().max(120).optional(),
+  customerCity: z.string().trim().min(2, 'Informe sua cidade.').max(120),
+  addressState: z.string().trim().min(2, 'Selecione o Estado (UF).').max(40),
   interestType: z.enum(['filhote', 'ninhada', 'lista_espera']),
   animalId: z.string().optional(),
   litterId: z.string().optional(),
+  puppyQuantity: z.coerce
+    .number()
+    .int('Informe uma quantidade inteira.')
+    .min(1, 'A quantidade mínima é 1 filhote.')
+    .max(10, 'A quantidade máxima por ficha é 10 filhotes.'),
+  animalName: z.string().trim().min(2, 'Informe o nome do filhote ou da ninhada desejada.').max(120),
+  puppyBreed: z.string().trim().min(2, 'Selecione a raça do filhote.').max(80),
   preferredSex: z.enum(['macho', 'femea', 'indiferente']),
-  preferredColor: z.string().trim().max(80).optional(),
+  preferredColor: z.string().trim().min(2, 'Informe a cor/pelagem desejada do filhote.').max(80),
+  deliveryMethod: z.string().trim().min(2, 'Selecione a forma de entrega do filhote.').max(120),
+  paymentMethod: z.string().trim().min(2, 'Selecione a forma de pagamento.').max(120),
   notes: z.string().trim().max(1500).optional(),
   lgpdAcknowledged: z.boolean().refine((v) => v === true, {
-    message: 'Confirme ciência da Política de Privacidade para registrar sua pré-reserva.',
+    message: 'Confirme ciência da Política de Privacidade (LGPD) para enviar a ficha de reserva.',
   }),
 });

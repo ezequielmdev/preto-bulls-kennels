@@ -20,7 +20,7 @@ export function CookieConsentManager() {
       {!cookiePrefs && !cookieModalOpen && (
         <aside className="cookie-banner" role="region" aria-label="Preferências de privacidade e cookies">
           <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.85rem' }}>
-            <Shield size={22} style={{ color: '#60a5fa', flexShrink: 0, marginTop: '0.15rem' }} aria-hidden="true" />
+            <Shield size={22} style={{ color: 'var(--accent-gold-bright)', flexShrink: 0, marginTop: '0.15rem' }} aria-hidden="true" />
             <div>
               <strong style={{ display: 'block', marginBottom: '0.25rem' }}>
                 Sua privacidade é prioridade (LGPD)

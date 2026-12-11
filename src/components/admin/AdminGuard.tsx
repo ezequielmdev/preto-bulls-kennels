@@ -62,7 +62,7 @@ function MfaEnrollmentGate() {
       <div className="container" style={{ maxWidth: '520px' }}>
         <div className="card">
           <div className="card__body form-stack">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: '#60a5fa' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: 'var(--accent-gold-bright)' }}>
               <ShieldCheck size={24} aria-hidden="true" />
               <h1 className="font-heading" style={{ margin: 0, fontSize: '1.25rem' }}>
                 Configuração Obrigatória de MFA (TOTP)
@@ -154,7 +154,7 @@ function MfaVerifyGate() {
       <div className="container" style={{ maxWidth: '460px' }}>
         <div className="card">
           <div className="card__body form-stack">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: '#60a5fa' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', color: 'var(--accent-gold-bright)' }}>
               <KeyRound size={24} aria-hidden="true" />
               <h1 className="font-heading" style={{ margin: 0, fontSize: '1.25rem' }}>
                 Verificação em Dois Fatores (MFA)

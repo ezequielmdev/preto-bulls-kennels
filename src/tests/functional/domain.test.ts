@@ -10,8 +10,10 @@ import {
   animalFormSchema,
   contactFormSchema,
   lgpdRequestFormSchema,
+  reservationFormSchema,
   testimonialFormSchema,
 } from '@/utils/validation';
+import { detectMimeFromMagicBytes } from '@/utils/fileValidation';
 
 describe('Funcionalidades de domínio — PRETO BULLS KENNELS', () => {
   beforeEach(() => {
@@ -103,5 +105,34 @@ describe('Funcionalidades de domínio — PRETO BULLS KENNELS', () => {
       details: 'Solicito acesso aos dados eventualmente mantidos do meu contato.',
     });
     expect(validLgpd.success).toBe(true);
+
+    // Ficha completa de reserva exige CPF, RG, endereço, filhote, entrega, pagamento e LGPD
+    const validReservation = reservationFormSchema.safeParse({
+      customerName: 'Carlos Souza',
+      customerEmail: 'carlos@exemplo.com',
+      customerCpf: '123.456.789-01',
+      customerRg: '1098765432',
+      customerBirthDate: '1992-05-15',
+      customerWhatsapp: '(51) 99876-5432',
+      addressStreet: 'Av. Protásio Alves, 1200',
+      addressNeighborhood: 'Petrópolis',
+      addressZip: '90410-000',
+      customerCity: 'Porto Alegre',
+      addressState: 'RS - Rio Grande do Sul',
+      interestType: 'filhote',
+      puppyQuantity: 1,
+      animalName: 'Thor Pit Monster',
+      puppyBreed: 'Pit Monster',
+      preferredSex: 'macho',
+      preferredColor: 'Blue Nose',
+      deliveryMethod: 'Retirada presencial no canil (Porto Alegre – RS)',
+      paymentMethod: 'PIX à vista',
+      lgpdAcknowledged: true,
+    });
+    expect(validReservation.success).toBe(true);
+
+    // Magic bytes de PDF válido para documentos privados
+    const pdfHeader = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e, 0x37, 0x0a, 0x00, 0x00, 0x00]);
+    expect(detectMimeFromMagicBytes(pdfHeader)).toEqual({ mime: 'application/pdf', ext: 'pdf' });
   });
 });
