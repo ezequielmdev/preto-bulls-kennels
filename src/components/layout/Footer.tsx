@@ -30,7 +30,7 @@ export function Footer() {
   }
 
   return (
-    <footer className="site-footer">
+    <footer className="site-footer" onCopy={(e) => e.preventDefault()}>
       <div className="container">
         <div className="footer-grid">
           <div>

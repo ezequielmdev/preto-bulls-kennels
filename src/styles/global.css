@@ -924,6 +924,14 @@ textarea {
   border-top: 2px solid rgba(0, 194, 255, 0.35);
   padding: 3.5rem 0 2rem;
   margin-top: 3rem;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.site-footer * {
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .footer-grid {
