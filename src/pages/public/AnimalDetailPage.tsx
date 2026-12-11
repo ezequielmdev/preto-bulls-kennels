@@ -3,8 +3,10 @@ import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Calendar,
+  CalendarCheck,
   Check,
   CheckCircle2,
+  Crown,
   Dna,
   FileCheck2,
   ImageOff,
@@ -13,9 +15,11 @@ import {
   Stethoscope,
   Syringe,
 } from 'lucide-react';
+import { AnimalCard } from '@/components/common/AnimalCard';
+import { ParentagePair } from '@/components/common/ParentagePair';
 import { useSite } from '@/contexts/SiteContext';
 import { useSeo } from '@/hooks/useSeo';
-import { fetchPublishedAnimalBySlug } from '@/services/publicApi';
+import { fetchOffspringByParentId, fetchPublishedAnimalBySlug } from '@/services/publicApi';
 import type { Animal } from '@/types/domain';
 import { calculateAgeLabel, formatDatePtBr, formatPriceBrl, LABELS } from '@/utils/format';
 import { buildWhatsAppUrl, isSafeHttpsUrl, WHATSAPP_MESSAGES } from '@/utils/security';
@@ -24,6 +28,7 @@ export function AnimalDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const { settings } = useSite();
   const [animal, setAnimal] = useState<Animal | null>(null);
+  const [offspring, setOffspring] = useState<Animal[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selectedMediaIdx, setSelectedMediaIdx] = useState(0);
@@ -35,11 +40,16 @@ export function AnimalDetailPage() {
     async function load() {
       setLoading(true);
       setError(null);
+      setOffspring([]);
       try {
         const data = await fetchPublishedAnimalBySlug(slug!);
         if (!cancelled) {
           setAnimal(data);
           setSelectedMediaIdx(0);
+          if (data && data.category === 'adulto') {
+            const kids = await fetchOffspringByParentId(data.id);
+            if (!cancelled) setOffspring(kids);
+          }
         }
       } catch (err) {
         if (!cancelled) setError(err instanceof Error ? err.message : 'Erro ao carregar animal.');
@@ -106,11 +116,12 @@ export function AnimalDetailPage() {
   const activeMedia = mediaList[selectedMediaIdx] ?? null;
   const ageLabel = calculateAgeLabel(animal.birth_date);
   const priceLabel = animal.show_price ? formatPriceBrl(animal.price_cents) : null;
-  const waMessage =
-    animal.category === 'filhote'
-      ? WHATSAPP_MESSAGES.puppy(animal.name)
-      : WHATSAPP_MESSAGES.adult(animal.name);
+  const isPuppy = animal.category === 'filhote';
+  const waMessage = isPuppy
+    ? WHATSAPP_MESSAGES.puppy(animal.name)
+    : WHATSAPP_MESSAGES.adult(animal.name);
   const waUrl = buildWhatsAppUrl(waMessage, settings.whatsapp_number);
+  const hasParents = Boolean(animal.sire || animal.dam || animal.sire_name || animal.dam_name);
 
   async function handleShareAnimal() {
     if (!animal) return;
@@ -123,7 +134,7 @@ export function AnimalDetailPage() {
         await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
         return;
       } catch {
-        // Usuário cancelou ou navegador recusou share nativo — cai no fallback abaixo
+        // Fallback para copiar link
       }
     }
 
@@ -132,7 +143,7 @@ export function AnimalDetailPage() {
       setCopiedLink(true);
       window.setTimeout(() => setCopiedLink(false), 2600);
     } catch {
-      // Fallback silencioso
+      // noop
     }
   }
 
@@ -141,11 +152,11 @@ export function AnimalDetailPage() {
       <div className="container">
         <div style={{ marginBottom: '1.5rem' }}>
           <Link
-            to={animal.category === 'filhote' ? '/filhotes' : '/adultos'}
+            to={isPuppy ? '/filhotes' : animal.is_plantel ? '/plantel' : '/adultos'}
             className="btn btn-secondary btn-sm"
           >
             <ArrowLeft size={14} aria-hidden="true" />
-            Voltar para {animal.category === 'filhote' ? 'Filhotes' : 'Cães Adultos'}
+            Voltar para {isPuppy ? 'Filhotes' : animal.is_plantel ? 'Nosso Plantel' : 'Cães Adultos'}
           </Link>
         </div>
 
@@ -200,7 +211,7 @@ export function AnimalDetailPage() {
                       cursor: 'pointer',
                       border:
                         idx === selectedMediaIdx
-                          ? '2px solid #4da3ff'
+                          ? '2px solid #00c2ff'
                           : '1px solid rgba(148, 163, 184, 0.25)',
                       background: '#080c14',
                     }}
@@ -226,7 +237,7 @@ export function AnimalDetailPage() {
                   href={animal.video_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={{ textDecoration: 'underline', color: '#93c5fd' }}
+                  style={{ textDecoration: 'underline', color: '#67e8ff' }}
                 >
                   Assistir vídeo externo
                 </a>
@@ -238,10 +249,17 @@ export function AnimalDetailPage() {
           <div className="card">
             <div className="card__body">
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.85rem' }}>
-                <span className={`badge badge--${animal.availability}`}>
-                  {LABELS.availability[animal.availability]}
-                </span>
-                <span className="badge badge--blue">{LABELS.category[animal.category]}</span>
+                {animal.is_plantel && animal.category === 'adulto' ? (
+                  <span className="badge badge--blue">
+                    <Crown size={11} aria-hidden="true" />
+                    {animal.sex === 'macho' ? 'Padreador do Plantel' : 'Matriz do Plantel'}
+                  </span>
+                ) : (
+                  <span className={`badge badge--${animal.availability}`}>
+                    {LABELS.availability[animal.availability]}
+                  </span>
+                )}
+                <span className="badge badge--blue">{animal.bloodline_tag || LABELS.category[animal.category]}</span>
                 <span className="badge badge--neutral">{LABELS.sex[animal.sex]}</span>
               </div>
 
@@ -252,7 +270,7 @@ export function AnimalDetailPage() {
               <div
                 style={{
                   display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
                   gap: '0.85rem',
                   margin: '1.25rem 0',
                   padding: '1rem',
@@ -262,7 +280,7 @@ export function AnimalDetailPage() {
                 }}
               >
                 <div>
-                  <span className="text-muted" style={{ fontSize: '0.76rem', display: 'block' }}>
+                  <span className="text-muted" style={{ fontSize: '0.72rem', display: 'block' }}>
                     DATA DE NASCIMENTO
                   </span>
                   <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
@@ -271,17 +289,33 @@ export function AnimalDetailPage() {
                   </strong>
                 </div>
                 <div>
-                  <span className="text-muted" style={{ fontSize: '0.76rem', display: 'block' }}>
+                  <span className="text-muted" style={{ fontSize: '0.72rem', display: 'block' }}>
                     IDADE ATUAL
                   </span>
                   <strong>{ageLabel}</strong>
                 </div>
+                {animal.color_coat && (
+                  <div>
+                    <span className="text-muted" style={{ fontSize: '0.72rem', display: 'block' }}>
+                      PELAGEM / COR
+                    </span>
+                    <strong>{animal.color_coat}</strong>
+                  </div>
+                )}
+                {animal.weight_kg && (
+                  <div>
+                    <span className="text-muted" style={{ fontSize: '0.72rem', display: 'block' }}>
+                      PESO DOCUMENTADO
+                    </span>
+                    <strong>{animal.weight_kg}</strong>
+                  </div>
+                )}
                 {animal.litter && (
                   <div>
-                    <span className="text-muted" style={{ fontSize: '0.76rem', display: 'block' }}>
+                    <span className="text-muted" style={{ fontSize: '0.72rem', display: 'block' }}>
                       NINHADA
                     </span>
-                    <Link to={`/ninhadas/${animal.litter.slug}`} style={{ color: '#93c5fd', fontWeight: 600 }}>
+                    <Link to={`/ninhadas/${animal.litter.slug}`} style={{ color: '#67e8ff', fontWeight: 700 }}>
                       {animal.litter.name}
                     </Link>
                   </div>
@@ -289,27 +323,27 @@ export function AnimalDetailPage() {
               </div>
 
               {priceLabel && (
-                <p style={{ fontSize: '1.45rem', fontWeight: 800, color: '#93c5fd', margin: '0 0 1rem' }}>
+                <p style={{ fontSize: '1.5rem', fontWeight: 800, color: '#67e8ff', margin: '0 0 1rem' }}>
                   {priceLabel}
                 </p>
               )}
 
               {animal.description && (
                 <div style={{ marginBottom: '1.25rem' }}>
-                  <h2 className="font-heading" style={{ fontSize: '0.92rem', textTransform: 'uppercase' }}>
-                    Descrição
+                  <h2 className="font-heading" style={{ fontSize: '0.9rem', textTransform: 'uppercase' }}>
+                    Sobre o Exemplar
                   </h2>
                   <p style={{ whiteSpace: 'pre-line', marginTop: '0.35rem' }}>{animal.description}</p>
                 </div>
               )}
 
-              {/* Informações documentadas (nunca inventadas) */}
+              {/* Informações documentadas */}
               <div className="form-stack" style={{ marginBottom: '1.5rem' }}>
                 {animal.lineage_info && (
                   <div className="alert">
                     <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-                      <Dna size={16} style={{ color: '#60a5fa' }} aria-hidden="true" />
-                      Linhagem
+                      <Dna size={16} style={{ color: '#00c2ff' }} aria-hidden="true" />
+                      Linhagem / Sangue
                     </strong>
                     <p className="text-muted" style={{ margin: '0.35rem 0 0', whiteSpace: 'pre-line' }}>
                       {animal.lineage_info}
@@ -320,7 +354,7 @@ export function AnimalDetailPage() {
                 {animal.pedigree_documented && (
                   <div className="alert">
                     <strong style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
-                      <FileCheck2 size={16} style={{ color: '#60a5fa' }} aria-hidden="true" />
+                      <FileCheck2 size={16} style={{ color: '#00c2ff' }} aria-hidden="true" />
                       Pedigree Documentado
                     </strong>
                     <p className="text-muted" style={{ margin: '0.35rem 0 0', whiteSpace: 'pre-line' }}>
@@ -355,6 +389,16 @@ export function AnimalDetailPage() {
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
+                {isPuppy && animal.availability === 'disponivel' && (
+                  <Link
+                    to={`/reserva?filhote=${animal.id}`}
+                    className="btn btn-primary"
+                    style={{ width: '100%' }}
+                  >
+                    <CalendarCheck size={18} aria-hidden="true" />
+                    Solicitar Pré-Reserva de {animal.name}
+                  </Link>
+                )}
                 <a
                   href={waUrl}
                   target="_blank"
@@ -393,6 +437,49 @@ export function AnimalDetailPage() {
             </div>
           </div>
         </div>
+
+        {/* GENEALOGIA — PAI × MÃE COM FOTOS */}
+        {hasParents && (
+          <div style={{ marginTop: '3.25rem' }}>
+            <div className="section-header" style={{ marginBottom: '1.35rem' }}>
+              <div>
+                <span className="eyebrow">
+                  <Dna size={14} aria-hidden="true" />
+                  Genealogia do Exemplar
+                </span>
+                <h2 className="section-title" style={{ fontSize: 'clamp(1.6rem, 3vw, 2.3rem)' }}>
+                  Pais de {animal.name} (Pai × Mãe)
+                </h2>
+              </div>
+            </div>
+            <ParentagePair
+              sire={animal.sire}
+              dam={animal.dam}
+              sireName={animal.sire_name}
+              damName={animal.dam_name}
+              variant="showcase"
+            />
+          </div>
+        )}
+
+        {/* FILHOTES DESTE EXEMPLAR (quando for Padreador ou Matriz) */}
+        {offspring.length > 0 && (
+          <div style={{ marginTop: '3.25rem' }}>
+            <div className="section-header" style={{ marginBottom: '1.35rem' }}>
+              <div>
+                <span className="eyebrow">Descendência</span>
+                <h2 className="section-title" style={{ fontSize: 'clamp(1.6rem, 3vw, 2.3rem)' }}>
+                  Filhotes de {animal.name} ({offspring.length})
+                </h2>
+              </div>
+            </div>
+            <div className="grid-cards">
+              {offspring.map((kid) => (
+                <AnimalCard key={kid.id} animal={kid} />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

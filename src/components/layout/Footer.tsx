@@ -71,8 +71,9 @@ export function Footer() {
             <h2 className="footer-title">Navegação</h2>
             <ul className="footer-links">
               <li><Link to="/filhotes">Filhotes disponíveis</Link></li>
-              <li><Link to="/adultos">Cães adultos</Link></li>
+              <li><Link to="/plantel">Nosso Plantel</Link></li>
               <li><Link to="/ninhadas">Ninhadas</Link></li>
+              <li><Link to="/reserva">Reserva de Filhote</Link></li>
               <li><Link to="/galeria">Galeria de fotos</Link></li>
               <li><Link to="/depoimentos">Depoimentos reais</Link></li>
               <li><Link to="/contato">Fale conosco</Link></li>

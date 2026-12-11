@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Calendar, MessageCircle } from 'lucide-react';
+import { ArrowLeft, Calendar, CalendarCheck, MessageCircle } from 'lucide-react';
 import { AnimalCard } from '@/components/common/AnimalCard';
+import { ParentagePair } from '@/components/common/ParentagePair';
 import { useSite } from '@/contexts/SiteContext';
 import { useSeo } from '@/hooks/useSeo';
 import { fetchPublishedLitterBySlug } from '@/services/publicApi';
@@ -84,35 +85,54 @@ export function LitterDetailPage() {
                 <img src={litter.cover_image_url} alt={`Ninhada ${litter.name}`} />
               </div>
             )}
-            <div className="card__body" style={{ padding: '1.75rem' }}>
-              <span className="badge badge--blue">{LABELS.litterStatus[litter.status]}</span>
-              <h1 className="section-title text-metallic" style={{ marginTop: '0.65rem' }}>
-                {litter.name}
-              </h1>
+            <div className="card__body form-stack" style={{ padding: '1.75rem' }}>
+              <div>
+                <span className="badge badge--blue">{LABELS.litterStatus[litter.status]}</span>
+                <h1 className="section-title text-metallic" style={{ marginTop: '0.65rem' }}>
+                  {litter.name}
+                </h1>
+              </div>
 
               {litter.birth_date && (
-                <p className="text-muted" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                <p className="text-muted" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', margin: 0 }}>
                   <Calendar size={15} aria-hidden="true" />
                   Nascimento: {formatDatePtBr(litter.birth_date)}
                 </p>
               )}
 
-              {(litter.sire_name || litter.dam_name) && (
-                <div className="alert" style={{ marginBottom: '1rem' }}>
-                  {litter.sire_name && <div><strong>Padreador (Pai):</strong> {litter.sire_name}</div>}
-                  {litter.dam_name && <div><strong>Matriz (Mãe):</strong> {litter.dam_name}</div>}
-                </div>
-              )}
+              {litter.description && <p style={{ whiteSpace: 'pre-line', margin: 0 }}>{litter.description}</p>}
 
-              {litter.description && <p style={{ whiteSpace: 'pre-line' }}>{litter.description}</p>}
-
-              <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp">
-                <MessageCircle size={16} aria-hidden="true" />
-                Saber mais sobre a ninhada {litter.name}
-              </a>
+              <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
+                {litter.status !== 'encerrada' && (
+                  <Link to={`/reserva?ninhada=${litter.id}`} className="btn btn-primary">
+                    <CalendarCheck size={16} aria-hidden="true" />
+                    Solicitar Pré-Reserva nesta Ninhada
+                  </Link>
+                )}
+                <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp">
+                  <MessageCircle size={16} aria-hidden="true" />
+                  WhatsApp
+                </a>
+              </div>
             </div>
           </div>
         </div>
+
+        {/* Pais da Ninhada com fotos */}
+        {(litter.sire || litter.dam || litter.sire_name || litter.dam_name) && (
+          <div style={{ marginBottom: '2.75rem' }}>
+            <h2 className="section-title" style={{ fontSize: 'clamp(1.5rem, 3vw, 2.2rem)', marginBottom: '1.25rem' }}>
+              Cruzamento • Pai × Mãe
+            </h2>
+            <ParentagePair
+              sire={litter.sire}
+              dam={litter.dam}
+              sireName={litter.sire_name}
+              damName={litter.dam_name}
+              variant="showcase"
+            />
+          </div>
+        )}
 
         <h2 className="section-title" style={{ marginBottom: '1.25rem' }}>
           Filhotes desta Ninhada ({litter.puppies?.length ?? 0})
@@ -126,8 +146,12 @@ export function LitterDetailPage() {
           </div>
         ) : (
           <div className="empty-state">
-            <h3>Filhotes individuais ainda não publicados</h3>
-            <p>Assim que os filhotes desta ninhada forem cadastrados e publicados, cada um aparecerá aqui.</p>
+            <h3>Filhotes individuais em breve</h3>
+            <p>Garanta prioridade na escolha fazendo sua pré-reserva para esta ninhada.</p>
+            <Link to={`/reserva?ninhada=${litter.id}`} className="btn btn-primary btn-sm">
+              <CalendarCheck size={14} aria-hidden="true" />
+              Reservar nesta ninhada
+            </Link>
           </div>
         )}
       </div>

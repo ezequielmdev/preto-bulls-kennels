@@ -7,10 +7,10 @@ import { useSite } from '@/contexts/SiteContext';
 const NAV_LINKS = [
   { to: '/', label: 'Início', end: true },
   { to: '/filhotes', label: 'Filhotes' },
-  { to: '/adultos', label: 'Adultos' },
+  { to: '/plantel', label: 'Plantel' },
   { to: '/ninhadas', label: 'Ninhadas' },
+  { to: '/reserva', label: 'Reserva' },
   { to: '/galeria', label: 'Galeria' },
-  { to: '/depoimentos', label: 'Depoimentos' },
   { to: '/contato', label: 'Contato' },
 ];
 

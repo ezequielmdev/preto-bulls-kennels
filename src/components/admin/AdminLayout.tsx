@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
+  CalendarCheck,
   ClipboardList,
   Dog,
   ExternalLink,
@@ -27,7 +28,8 @@ export function AdminLayout() {
 
   const navItems = [
     { to: '/admin', label: 'Dashboard', icon: LayoutDashboard, end: true },
-    { to: '/admin/animais', label: 'Animais', icon: Dog },
+    { to: '/admin/reservas', label: 'Reservas', icon: CalendarCheck },
+    { to: '/admin/animais', label: 'Animais / Plantel', icon: Dog },
     { to: '/admin/ninhadas', label: 'Ninhadas', icon: PawPrint },
     { to: '/admin/galeria', label: 'Fotografias / Galeria', icon: Images },
     { to: '/admin/depoimentos', label: 'Depoimentos', icon: MessageSquareQuote },

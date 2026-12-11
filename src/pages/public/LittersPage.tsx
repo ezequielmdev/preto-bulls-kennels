@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Calendar, MessageCircle } from 'lucide-react';
+import { Calendar, CalendarCheck, MessageCircle } from 'lucide-react';
+import { ParentagePair } from '@/components/common/ParentagePair';
 import { useSite } from '@/contexts/SiteContext';
 import { useSeo } from '@/hooks/useSeo';
 import { fetchPublishedLitters } from '@/services/publicApi';
@@ -14,8 +15,8 @@ export function LittersPage() {
   const [loading, setLoading] = useState(isBackendConfigured);
 
   useSeo({
-    title: 'Ninhadas',
-    description: `Acompanhe as ninhadas e filhotes individuais da ${settings.brand_name} em ${settings.location_label}.`,
+    title: 'Ninhadas e Cruzamentos Pit Monster',
+    description: `Acompanhe os cruzamentos, ninhadas e filhotes individuais da ${settings.brand_name} em ${settings.location_label}.`,
   });
 
   useEffect(() => {
@@ -44,12 +45,16 @@ export function LittersPage() {
       <div className="container">
         <div className="section-header">
           <div>
-            <span className="eyebrow">Histórico &amp; Disponibilidade</span>
+            <span className="eyebrow">Cruzamentos &amp; Planejamento</span>
             <h1 className="section-title text-metallic">Ninhadas</h1>
             <p className="section-subtitle">
-              Cada ninhada conta com acompanhamento dedicado e cadastro individual de cada filhote.
+              Acompanhe nossos cruzamentos (Pai × Mãe), nascimentos e disponibilidade individual de cada filhote.
             </p>
           </div>
+          <Link to="/reserva" className="btn btn-primary btn-sm">
+            <CalendarCheck size={15} aria-hidden="true" />
+            Entrar na Fila de Reserva
+          </Link>
         </div>
 
         {loading ? (
@@ -63,39 +68,44 @@ export function LittersPage() {
                     <img src={litter.cover_image_url} alt={`Ninhada ${litter.name}`} loading="lazy" />
                   </div>
                 )}
-                <div className="card__body">
-                  <span className="badge badge--blue">{LABELS.litterStatus[litter.status]}</span>
-                  <h2 className="font-heading" style={{ margin: '0.65rem 0 0.4rem', fontSize: '1.2rem' }}>
+                <div className="card__body form-stack" style={{ gap: '0.75rem' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span className="badge badge--blue">{LABELS.litterStatus[litter.status]}</span>
+                    {litter.birth_date && (
+                      <span className="text-muted" style={{ fontSize: '0.8rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                        <Calendar size={13} aria-hidden="true" />
+                        {formatDatePtBr(litter.birth_date)}
+                      </span>
+                    )}
+                  </div>
+
+                  <h2 className="font-display" style={{ margin: 0, fontSize: '1.4rem' }}>
                     <Link to={`/ninhadas/${litter.slug}`}>{litter.name}</Link>
                   </h2>
 
-                  {litter.birth_date && (
-                    <p
-                      className="text-muted"
-                      style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.86rem', margin: '0 0 0.5rem' }}
-                    >
-                      <Calendar size={14} aria-hidden="true" />
-                      Nascimento: {formatDatePtBr(litter.birth_date)}
-                    </p>
-                  )}
-
-                  {(litter.sire_name || litter.dam_name) && (
-                    <p className="text-muted" style={{ fontSize: '0.88rem', margin: '0 0 0.75rem' }}>
-                      {litter.sire_name && <><strong>Pai:</strong> {litter.sire_name}<br /></>}
-                      {litter.dam_name && <><strong>Mãe:</strong> {litter.dam_name}</>}
-                    </p>
-                  )}
+                  <ParentagePair
+                    sire={litter.sire}
+                    dam={litter.dam}
+                    sireName={litter.sire_name}
+                    damName={litter.dam_name}
+                    variant="compact"
+                  />
 
                   {litter.description && (
-                    <p className="text-muted" style={{ fontSize: '0.9rem', margin: '0 0 1rem' }}>
+                    <p className="text-muted" style={{ fontSize: '0.88rem', margin: 0 }}>
                       {litter.description}
                     </p>
                   )}
 
-                  <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
-                    <Link to={`/ninhadas/${litter.slug}`} className="btn btn-primary btn-sm" style={{ flex: 1 }}>
-                      Ver ninhada ({litter.puppies?.length ?? 0} filhotes)
+                  <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: 'auto' }}>
+                    <Link to={`/ninhadas/${litter.slug}`} className="btn btn-secondary btn-sm" style={{ flex: 1 }}>
+                      Ver filhotes ({litter.puppies?.length ?? 0})
                     </Link>
+                    {litter.status !== 'encerrada' && (
+                      <Link to={`/reserva?ninhada=${litter.id}`} className="btn btn-primary btn-sm">
+                        Reservar
+                      </Link>
+                    )}
                     <a
                       href={buildWhatsAppUrl(WHATSAPP_MESSAGES.litter(litter.name), settings.whatsapp_number)}
                       target="_blank"
@@ -103,7 +113,6 @@ export function LittersPage() {
                       className="btn btn-whatsapp btn-sm"
                     >
                       <MessageCircle size={14} aria-hidden="true" />
-                      WhatsApp
                     </a>
                   </div>
                 </div>
@@ -113,7 +122,11 @@ export function LittersPage() {
         ) : (
           <div className="empty-state">
             <h2>Nenhuma ninhada publicada no momento</h2>
-            <p>Entre em contato pelo WhatsApp para informações sobre reservas e planejamento de ninhadas.</p>
+            <p>Faça uma pré-reserva na fila de espera ou fale conosco no WhatsApp para saber das próximas ninhadas.</p>
+            <Link to="/reserva" className="btn btn-primary btn-sm">
+              <CalendarCheck size={15} aria-hidden="true" />
+              Entrar na Lista de Espera
+            </Link>
           </div>
         )}
       </div>

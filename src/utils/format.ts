@@ -129,4 +129,22 @@ export const LABELS = {
     atendida: 'Atendida',
     recusada: 'Recusada (fundamentada)',
   },
+  reservationStatus: {
+    nova: 'Nova solicitação',
+    em_contato: 'Em atendimento',
+    aguardando_sinal: 'Aguardando sinal',
+    confirmada: 'Reserva confirmada',
+    concluida: 'Concluída / Entregue',
+    cancelada: 'Cancelada',
+  },
+  reservationInterest: {
+    filhote: 'Filhote específico',
+    ninhada: 'Ninhada / Cruzamento',
+    lista_espera: 'Próxima ninhada / Lista de espera',
+  },
+  preferredSex: {
+    macho: 'Macho',
+    femea: 'Fêmea',
+    indiferente: 'Indiferente (Macho ou Fêmea)',
+  },
 } as const;

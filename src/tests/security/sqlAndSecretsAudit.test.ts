@@ -23,15 +23,19 @@ describe('Auditoria Estática de Banco de Dados (RLS), Segredos e Código Fronte
       path.join(ROOT, 'supabase/migrations/0002_core_tables.sql'),
       'utf-8',
     );
-    const rlsSql = fs.readFileSync(
-      path.join(ROOT, 'supabase/migrations/0004_rls_policies.sql'),
-      'utf-8',
-    );
+    const rlsSql =
+      fs.readFileSync(path.join(ROOT, 'supabase/migrations/0004_rls_policies.sql'), 'utf-8') +
+      '\n' +
+      fs.readFileSync(
+        path.join(ROOT, 'supabase/migrations/0007_plantel_parentage_and_reservations.sql'),
+        'utf-8',
+      );
 
-    const createdTables = [...tablesSql.matchAll(/CREATE TABLE IF NOT EXISTS public\.([a-z0-9_]+)/gi)].map(
-      (m) => m[1],
-    );
-    expect(createdTables.length).toBeGreaterThanOrEqual(12);
+    const createdTables = [
+      ...tablesSql.matchAll(/CREATE TABLE IF NOT EXISTS public\.([a-z0-9_]+)/gi),
+      ...rlsSql.matchAll(/CREATE TABLE IF NOT EXISTS public\.([a-z0-9_]+)/gi),
+    ].map((m) => m[1]);
+    expect(createdTables.length).toBeGreaterThanOrEqual(13);
 
     for (const table of createdTables) {
       expect(rlsSql).toContain(`ALTER TABLE public.${table} ENABLE ROW LEVEL SECURITY;`);

@@ -46,7 +46,7 @@ export function AdminAuditPage() {
       </div>
 
       <div className="filter-pills">
-        {['todos', 'animals', 'litters', 'gallery_items', 'testimonials', 'auth_session', 'admin_profiles', 'lgpd_requests'].map(
+        {['todos', 'animals', 'litters', 'puppy_reservations', 'gallery_items', 'testimonials', 'auth_session', 'admin_profiles', 'lgpd_requests'].map(
           (ent) => (
             <button
               key={ent}

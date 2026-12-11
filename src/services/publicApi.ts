@@ -1,16 +1,91 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { DEFAULT_SITE_SETTINGS, isSupabaseConfigured } from '@/config/env';
 import { getSupabaseClient } from '@/services/supabaseClient';
 import type {
   Animal,
   AnimalCategory,
+  AnimalMedia,
+  AnimalParentSummary,
   GalleryCategory,
   GalleryItem,
   LgpdRequestType,
   Litter,
+  PreferredSex,
+  ReservationInterestType,
   SiteSettings,
   Testimonial,
 } from '@/types/domain';
 import { toSafeUserError } from '@/utils/security';
+
+function sortAnimalMedia(media?: AnimalMedia[]): AnimalMedia[] {
+  return [...(media ?? [])].sort((a, b) => {
+    if (a.is_primary !== b.is_primary) return a.is_primary ? -1 : 1;
+    return a.sort_order - b.sort_order;
+  });
+}
+
+function getPrimaryImageUrl(media?: AnimalMedia[]): string | null {
+  const sorted = sortAnimalMedia(media);
+  const img = sorted.find((m) => m.media_type === 'image');
+  return img?.public_url ?? null;
+}
+
+/**
+ * Resolve resumos fotográficos de Pai (Padreador) e Mãe (Matriz) em lote,
+ * usando vínculo direto no animal OU herdando da ninhada associada.
+ */
+async function fetchParentMap(
+  supabase: SupabaseClient,
+  parentIds: string[],
+): Promise<Map<string, AnimalParentSummary>> {
+  const uniqueIds = Array.from(new Set(parentIds.filter(Boolean)));
+  const map = new Map<string, AnimalParentSummary>();
+  if (uniqueIds.length === 0) return map;
+
+  const { data } = await supabase
+    .from('animals')
+    .select('id, name, slug, sex, color_coat, bloodline_tag, media:animal_media(public_url, is_primary, sort_order, media_type)')
+    .in('id', uniqueIds)
+    .eq('is_published', true);
+
+  for (const row of (data ?? []) as Array<Animal & { media?: AnimalMedia[] }>) {
+    map.set(row.id, {
+      id: row.id,
+      name: row.name,
+      slug: row.slug,
+      sex: row.sex,
+      color_coat: row.color_coat ?? null,
+      bloodline_tag: row.bloodline_tag ?? null,
+      primary_image_url: getPrimaryImageUrl(row.media),
+    });
+  }
+  return map;
+}
+
+async function hydrateAnimalsWithParents(supabase: SupabaseClient, animals: Animal[]): Promise<Animal[]> {
+  const parentIds: string[] = [];
+  for (const a of animals) {
+    const sireId = a.sire_animal_id ?? a.litter?.sire_animal_id ?? null;
+    const damId = a.dam_animal_id ?? a.litter?.dam_animal_id ?? null;
+    if (sireId) parentIds.push(sireId);
+    if (damId) parentIds.push(damId);
+  }
+
+  const parentMap = await fetchParentMap(supabase, parentIds);
+
+  return animals.map((animal) => {
+    const sireId = animal.sire_animal_id ?? animal.litter?.sire_animal_id ?? null;
+    const damId = animal.dam_animal_id ?? animal.litter?.dam_animal_id ?? null;
+    return {
+      ...animal,
+      media: sortAnimalMedia(animal.media),
+      sire: sireId ? (parentMap.get(sireId) ?? null) : null,
+      dam: damId ? (parentMap.get(damId) ?? null) : null,
+      sire_name: animal.sire_name ?? animal.litter?.sire_name ?? null,
+      dam_name: animal.dam_name ?? animal.litter?.dam_name ?? null,
+    };
+  });
+}
 
 export async function fetchSiteSettings(): Promise<SiteSettings> {
   const supabase = getSupabaseClient();
@@ -31,6 +106,7 @@ export async function fetchSiteSettings(): Promise<SiteSettings> {
 export async function fetchPublishedAnimals(options?: {
   category?: AnimalCategory;
   featuredOnly?: boolean;
+  plantelOnly?: boolean;
   limit?: number;
 }): Promise<Animal[]> {
   const supabase = getSupabaseClient();
@@ -42,7 +118,7 @@ export async function fetchPublishedAnimals(options?: {
       `
       *,
       media:animal_media(*),
-      litter:litters!animals_litter_id_fkey(id, name, slug)
+      litter:litters!animals_litter_id_fkey(id, name, slug, sire_animal_id, dam_animal_id, sire_name, dam_name)
     `,
     )
     .eq('is_published', true)
@@ -56,6 +132,9 @@ export async function fetchPublishedAnimals(options?: {
   if (options?.featuredOnly) {
     query = query.eq('is_featured', true);
   }
+  if (options?.plantelOnly) {
+    query = query.eq('category', 'adulto');
+  }
   if (options?.limit) {
     query = query.limit(options.limit);
   }
@@ -65,13 +144,15 @@ export async function fetchPublishedAnimals(options?: {
     throw new Error(toSafeUserError(error, 'Não foi possível carregar o catálogo de animais.'));
   }
 
-  return ((data ?? []) as Animal[]).map((animal) => ({
-    ...animal,
-    media: [...(animal.media ?? [])].sort((a, b) => {
-      if (a.is_primary !== b.is_primary) return a.is_primary ? -1 : 1;
-      return a.sort_order - b.sort_order;
-    }),
-  }));
+  const rows = (data ?? []) as Animal[];
+  // Se plantelOnly for pedido e existirem adultos explicitamente marcados como is_plantel, prioriza-os;
+  // caso contrário exibe todos os adultos publicados para que o plantel nunca apareça vazio indevidamente.
+  const filteredRows =
+    options?.plantelOnly && rows.some((r) => r.is_plantel === true)
+      ? rows.filter((r) => r.is_plantel === true)
+      : rows;
+
+  return hydrateAnimalsWithParents(supabase, filteredRows);
 }
 
 export async function fetchPublishedAnimalBySlug(slug: string): Promise<Animal | null> {
@@ -84,7 +165,7 @@ export async function fetchPublishedAnimalBySlug(slug: string): Promise<Animal |
       `
       *,
       media:animal_media(*),
-      litter:litters!animals_litter_id_fkey(id, name, slug)
+      litter:litters!animals_litter_id_fkey(id, name, slug, sire_animal_id, dam_animal_id, sire_name, dam_name)
     `,
     )
     .eq('slug', slug)
@@ -96,14 +177,29 @@ export async function fetchPublishedAnimalBySlug(slug: string): Promise<Animal |
   }
   if (!data) return null;
 
-  const animal = data as Animal;
-  return {
-    ...animal,
-    media: [...(animal.media ?? [])].sort((a, b) => {
-      if (a.is_primary !== b.is_primary) return a.is_primary ? -1 : 1;
-      return a.sort_order - b.sort_order;
-    }),
-  };
+  const [hydrated] = await hydrateAnimalsWithParents(supabase, [data as Animal]);
+  return hydrated ?? null;
+}
+
+export async function fetchOffspringByParentId(parentId: string): Promise<Animal[]> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return [];
+
+  const { data } = await supabase
+    .from('animals')
+    .select(
+      `
+      *,
+      media:animal_media(*),
+      litter:litters!animals_litter_id_fkey(id, name, slug, sire_animal_id, dam_animal_id, sire_name, dam_name)
+    `,
+    )
+    .eq('is_published', true)
+    .or(`sire_animal_id.eq.${parentId},dam_animal_id.eq.${parentId}`)
+    .order('created_at', { ascending: false });
+
+  if (!data || data.length === 0) return [];
+  return hydrateAnimalsWithParents(supabase, data as Animal[]);
 }
 
 export async function fetchPublishedLitters(limit?: number): Promise<Litter[]> {
@@ -136,8 +232,14 @@ export async function fetchPublishedLitters(limit?: number): Promise<Litter[]> {
     throw new Error(toSafeUserError(error, 'Não foi possível carregar as ninhadas.'));
   }
 
-  return ((data ?? []) as Litter[]).map((litter) => ({
+  const litters = (data ?? []) as Litter[];
+  const parentIds = litters.flatMap((l) => [l.sire_animal_id ?? '', l.dam_animal_id ?? '']);
+  const parentMap = await fetchParentMap(supabase, parentIds);
+
+  return litters.map((litter) => ({
     ...litter,
+    sire: litter.sire_animal_id ? (parentMap.get(litter.sire_animal_id) ?? null) : null,
+    dam: litter.dam_animal_id ? (parentMap.get(litter.dam_animal_id) ?? null) : null,
     puppies: (litter.puppies ?? []).filter((p) => p.is_published),
   }));
 }
@@ -168,9 +270,28 @@ export async function fetchPublishedLitterBySlug(slug: string): Promise<Litter |
   if (!data) return null;
 
   const litter = data as Litter;
+  const parentMap = await fetchParentMap(
+    supabase,
+    [litter.sire_animal_id ?? '', litter.dam_animal_id ?? ''],
+  );
+
+  const sire = litter.sire_animal_id ? (parentMap.get(litter.sire_animal_id) ?? null) : null;
+  const dam = litter.dam_animal_id ? (parentMap.get(litter.dam_animal_id) ?? null) : null;
+
   return {
     ...litter,
-    puppies: (litter.puppies ?? []).filter((p) => p.is_published),
+    sire,
+    dam,
+    puppies: (litter.puppies ?? [])
+      .filter((p) => p.is_published)
+      .map((p) => ({
+        ...p,
+        media: sortAnimalMedia(p.media),
+        sire,
+        dam,
+        sire_name: p.sire_name ?? litter.sire_name ?? null,
+        dam_name: p.dam_name ?? litter.dam_name ?? null,
+      })),
   };
 }
 
@@ -251,6 +372,48 @@ export async function submitContactMessage(payload: {
   return {
     ok: true,
     message: data?.message ?? 'Mensagem enviada com sucesso!',
+  };
+}
+
+export async function submitReservationRequest(payload: {
+  customerName: string;
+  customerWhatsapp: string;
+  customerEmail?: string;
+  customerCity: string;
+  interestType: ReservationInterestType;
+  animalId?: string;
+  litterId?: string;
+  preferredSex: PreferredSex;
+  preferredColor?: string;
+  notes?: string;
+  lgpdAcknowledged: boolean;
+  turnstileToken?: string;
+  website?: string;
+}): Promise<{ ok: boolean; protocolCode: string; message: string }> {
+  if (!isSupabaseConfigured()) {
+    throw new Error(
+      'O envio da pré-reserva requer a configuração do Supabase. Você pode reservar diretamente pelo WhatsApp (51) 98186-7645.',
+    );
+  }
+
+  const supabase = getSupabaseClient()!;
+  const { data, error } = await supabase.functions.invoke('public-reservation', {
+    body: payload,
+  });
+
+  if (error) {
+    throw new Error(toSafeUserError(error, 'Não foi possível registrar sua pré-reserva. Tente pelo WhatsApp.'));
+  }
+  if (data?.error) {
+    throw new Error(String(data.error));
+  }
+  return {
+    ok: true,
+    protocolCode: String(data?.protocolCode ?? 'REGISTRADA'),
+    message: String(
+      data?.message ??
+        'Pré-reserva registrada com sucesso! Nossa equipe entrará em contato pelo WhatsApp.',
+    ),
   };
 }
 

@@ -73,4 +73,17 @@ describe('Interface Pública, LGPD e Proteção de Rotas Admin', () => {
       expect(screen.queryByRole('heading', { level: 1, name: /PRETO BULLS KENNELS/i })).not.toBeInTheDocument();
     });
   });
+
+  it('renderiza a página Nosso Plantel (/plantel) com filtros de Padreadores e Matrizes', () => {
+    renderAt('/plantel');
+    expect(screen.getByRole('heading', { level: 1, name: /Nosso Plantel/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Padreadores/i })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: /Matrizes/i })).toBeInTheDocument();
+  });
+
+  it('renderiza a página de Pré-Reserva (/reserva) com etapas, formulário e ciência LGPD', () => {
+    renderAt('/reserva');
+    expect(screen.getByRole('heading', { level: 1, name: /Reserve seu Pit Monster/i })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Enviar solicitação de pré-reserva/i })).toBeInTheDocument();
+  });
 });

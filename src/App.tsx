@@ -8,6 +8,8 @@ import { SiteProvider } from '@/contexts/SiteContext';
 // Public Pages
 import { HomePage } from '@/pages/public/HomePage';
 import { CatalogPage } from '@/pages/public/CatalogPage';
+import { PlantelPage } from '@/pages/public/PlantelPage';
+import { ReservationPage } from '@/pages/public/ReservationPage';
 import { AnimalDetailPage } from '@/pages/public/AnimalDetailPage';
 import { LittersPage } from '@/pages/public/LittersPage';
 import { LitterDetailPage } from '@/pages/public/LitterDetailPage';
@@ -37,6 +39,9 @@ const AdminResetPasswordPage = lazy(() =>
 );
 const AdminDashboardPage = lazy(() =>
   import('@/pages/admin/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })),
+);
+const AdminReservationsPage = lazy(() =>
+  import('@/pages/admin/AdminReservationsPage').then((m) => ({ default: m.AdminReservationsPage })),
 );
 const AdminAnimalsPage = lazy(() =>
   import('@/pages/admin/AdminAnimalsPage').then((m) => ({ default: m.AdminAnimalsPage })),
@@ -103,10 +108,12 @@ export function AppRoutes() {
         <Route element={<PublicLayout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/filhotes" element={<CatalogPage category="filhote" />} />
+          <Route path="/plantel" element={<PlantelPage />} />
           <Route path="/adultos" element={<CatalogPage category="adulto" />} />
           <Route path="/animais/:slug" element={<AnimalDetailPage />} />
           <Route path="/ninhadas" element={<LittersPage />} />
           <Route path="/ninhadas/:slug" element={<LitterDetailPage />} />
+          <Route path="/reserva" element={<ReservationPage />} />
           <Route path="/galeria" element={<GalleryPage />} />
           <Route path="/depoimentos" element={<TestimonialsPage />} />
           <Route path="/contato" element={<ContactPage />} />
@@ -126,6 +133,7 @@ export function AppRoutes() {
         <Route path="/admin" element={<AdminGuard />}>
           <Route element={<AdminLayout />}>
             <Route index element={<AdminDashboardPage />} />
+            <Route path="reservas" element={<AdminReservationsPage />} />
             <Route path="animais" element={<AdminAnimalsPage />} />
             <Route path="animais/novo" element={<AdminAnimalFormPage />} />
             <Route path="animais/:id" element={<AdminAnimalFormPage />} />

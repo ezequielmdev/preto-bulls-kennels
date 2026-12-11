@@ -24,6 +24,25 @@ export type LgpdRequestType =
 
 export type LgpdRequestStatus = 'pendente' | 'em_analise' | 'atendida' | 'recusada';
 export type SecuritySeverity = 'info' | 'warning' | 'high' | 'critical';
+export type ReservationStatus =
+  | 'nova'
+  | 'em_contato'
+  | 'aguardando_sinal'
+  | 'confirmada'
+  | 'concluida'
+  | 'cancelada';
+export type ReservationInterestType = 'filhote' | 'ninhada' | 'lista_espera';
+export type PreferredSex = 'macho' | 'femea' | 'indiferente';
+
+export interface AnimalParentSummary {
+  id: string;
+  name: string;
+  slug: string;
+  sex: AnimalSex;
+  color_coat?: string | null;
+  bloodline_tag?: string | null;
+  primary_image_url: string | null;
+}
 
 export interface AdminProfile {
   id: string;
@@ -99,10 +118,20 @@ export interface Animal {
   is_published: boolean;
   is_featured: boolean;
   display_order: number;
+  sire_animal_id?: string | null;
+  dam_animal_id?: string | null;
+  sire_name?: string | null;
+  dam_name?: string | null;
+  is_plantel?: boolean;
+  color_coat?: string | null;
+  weight_kg?: string | null;
+  bloodline_tag?: string | null;
   created_at: string;
   updated_at: string;
   media?: AnimalMedia[];
-  litter?: Pick<Litter, 'id' | 'name' | 'slug'> | null;
+  litter?: Pick<Litter, 'id' | 'name' | 'slug' | 'sire_animal_id' | 'dam_animal_id' | 'sire_name' | 'dam_name'> | null;
+  sire?: AnimalParentSummary | null;
+  dam?: AnimalParentSummary | null;
 }
 
 export interface LitterMedia {
@@ -136,6 +165,8 @@ export interface Litter {
   updated_at: string;
   media?: LitterMedia[];
   puppies?: Animal[];
+  sire?: AnimalParentSummary | null;
+  dam?: AnimalParentSummary | null;
 }
 
 export interface GalleryItem {
@@ -220,6 +251,29 @@ export interface SecurityEvent {
   resolved: boolean;
   resolved_at: string | null;
   created_at: string;
+}
+
+export interface PuppyReservation {
+  id: string;
+  protocol_code: string;
+  customer_name: string;
+  customer_whatsapp: string;
+  customer_email: string | null;
+  customer_city: string;
+  interest_type: ReservationInterestType;
+  animal_id: string | null;
+  animal_name: string | null;
+  litter_id: string | null;
+  litter_name: string | null;
+  preferred_sex: PreferredSex;
+  preferred_color: string | null;
+  notes: string | null;
+  lgpd_acknowledged: boolean;
+  status: ReservationStatus;
+  admin_notes: string | null;
+  created_at: string;
+  updated_at: string;
+  expires_at: string;
 }
 
 export interface CookiePreferences {

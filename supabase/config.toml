@@ -27,6 +27,9 @@ verify_enabled = true
 [functions.public-contact]
 verify_jwt = false
 
+[functions.public-reservation]
+verify_jwt = false
+
 [functions.lgpd-request]
 verify_jwt = false
 

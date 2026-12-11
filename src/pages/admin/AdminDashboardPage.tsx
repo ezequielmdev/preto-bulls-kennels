@@ -84,6 +84,12 @@ export function AdminDashboardPage() {
               <div className="stat-card__label">Anúncios Publicados</div>
               <div className="stat-card__value">{metrics.publishedListings}</div>
             </div>
+            <Link to="/admin/reservas" className="stat-card" style={{ display: 'block', borderColor: 'rgba(0, 194, 255, 0.5)' }}>
+              <div className="stat-card__label">Reservas Pendentes</div>
+              <div className="stat-card__value" style={{ color: '#67e8ff' }}>
+                {metrics.pendingReservations}
+              </div>
+            </Link>
             <div className="stat-card">
               <div className="stat-card__label">Contatos Novos</div>
               <div className="stat-card__value">{metrics.unreadContacts}</div>

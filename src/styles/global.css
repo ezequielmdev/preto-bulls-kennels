@@ -1296,6 +1296,269 @@ textarea {
 }
 
 /* ============================================================================
+   PIT MONSTER NICHE COMPONENTS — Parentage (Pai x Mãe), Plantel & Reserva
+   ============================================================================ */
+
+.animal-card__specs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  color: var(--silver-mid);
+}
+
+.animal-card__specs span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+/* Parentage Compact Bar (inside Puppy & Litter Cards) */
+.parentage-compact {
+  background: rgba(0, 180, 255, 0.06);
+  border: 1px solid rgba(0, 194, 255, 0.24);
+  border-radius: 8px;
+  padding: 0.55rem 0.65rem;
+}
+
+.parentage-compact__label {
+  font-family: var(--font-heading);
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--blue-ice);
+  margin-bottom: 0.45rem;
+}
+
+.parentage-compact__grid {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.parentage-compact__x {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--blue-metal-bright);
+  padding: 0 0.15rem;
+}
+
+.parentage-mini {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.parentage-mini__img,
+.parentage-mini__placeholder {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(0, 194, 255, 0.55);
+  background: #070d18;
+}
+
+.parentage-mini__placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--blue-ice);
+}
+
+.parentage-mini__meta {
+  min-width: 0;
+}
+
+.parentage-mini__role {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--silver-dim);
+  line-height: 1.1;
+}
+
+.parentage-mini__name {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--white);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+a.parentage-mini__name:hover {
+  color: var(--blue-ice);
+  text-decoration: underline;
+}
+
+/* Parentage Full Showcase (Detail Pages) */
+.parentage-showcase {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.parentage-showcase__card {
+  background: linear-gradient(165deg, var(--bg-surface) 0%, #05080f 100%);
+  border: 1px solid rgba(0, 194, 255, 0.34);
+  border-top: 2px solid var(--blue-metal-bright);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+}
+
+.parentage-showcase__media {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  background: #060a12;
+  overflow: hidden;
+}
+
+.parentage-showcase__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.parentage-showcase__badge {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+}
+
+.parentage-showcase__body {
+  padding: 1.15rem;
+}
+
+.parentage-showcase__vs {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #00c2ff, #005bb5);
+  border: 2px solid rgba(255, 255, 255, 0.55);
+  box-shadow: 0 0 28px rgba(0, 194, 255, 0.5);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.plantel-group-head {
+  margin-bottom: 1.25rem;
+}
+
+/* Reserve CTA Banner on Home */
+.reserve-cta-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding: 2.25rem;
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(ellipse at 85% 40%, rgba(0, 194, 255, 0.22), transparent 55%),
+    linear-gradient(135deg, #0a1424 0%, #05080f 100%);
+  border: 1px solid rgba(0, 194, 255, 0.45);
+  border-left: 4px solid var(--blue-metal-bright);
+  box-shadow: var(--shadow-card), 0 0 36px rgba(0, 180, 255, 0.14);
+}
+
+.reserve-cta-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Reservation Page Steps & Layout */
+.reservation-steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+}
+
+.reservation-step {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+  padding: 1.15rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-top: 2px solid rgba(0, 194, 255, 0.45);
+}
+
+.reservation-step__num {
+  font-family: var(--font-display);
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--blue-metal-bright);
+}
+
+.reservation-step strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-family: var(--font-heading);
+  font-size: 0.92rem;
+}
+
+.reservation-step p {
+  margin: 0;
+  font-size: 0.84rem;
+}
+
+.reservation-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .reservation-layout {
+    grid-template-columns: 1.45fr 0.85fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .parentage-showcase {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+  }
+  .parentage-showcase__vs {
+    margin: -0.35rem auto;
+    width: 42px;
+    height: 42px;
+    font-size: 1.25rem;
+  }
+  .reserve-cta-banner {
+    padding: 1.5rem 1.15rem;
+  }
+  .reserve-cta-banner__actions {
+    width: 100%;
+    flex-direction: column;
+  }
+  .reserve-cta-banner__actions .btn {
+    width: 100%;
+  }
+}
+
+/* ============================================================================
    MOBILE & TABLET FRAMING POLISH (iPhone, Android, Tablets)
    ============================================================================ */
 

@@ -38,6 +38,14 @@ export const animalFormSchema = z.object({
     .refine((val) => !val || isSafeHttpsUrl(val), 'URL de vídeo deve utilizar HTTPS válido.'),
   is_published: z.boolean().default(false),
   is_featured: z.boolean().default(false),
+  is_plantel: z.boolean().default(false),
+  sire_animal_id: z.string().uuid().nullable().optional(),
+  dam_animal_id: z.string().uuid().nullable().optional(),
+  sire_name: z.string().trim().max(120).nullable().optional(),
+  dam_name: z.string().trim().max(120).nullable().optional(),
+  color_coat: z.string().trim().max(80).nullable().optional(),
+  weight_kg: z.string().trim().max(40).nullable().optional(),
+  bloodline_tag: z.string().trim().max(80).nullable().optional(),
 });
 
 export type AnimalFormInput = z.infer<typeof animalFormSchema>;
@@ -111,4 +119,27 @@ export const lgpdRequestFormSchema = z.object({
     .trim()
     .min(10, 'Descreva sua solicitação com pelo menos 10 caracteres.')
     .max(2000),
+});
+
+export const reservationFormSchema = z.object({
+  customerName: z.string().trim().min(2, 'Informe seu nome completo.').max(120),
+  customerWhatsapp: z
+    .string()
+    .trim()
+    .refine((v) => v.replace(/\D/g, '').length >= 10, 'Informe um WhatsApp com DDD válido.'),
+  customerEmail: z
+    .string()
+    .trim()
+    .optional()
+    .refine((v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), 'Informe um e-mail válido ou deixe em branco.'),
+  customerCity: z.string().trim().min(2, 'Informe sua cidade e estado (ex: Porto Alegre – RS).').max(120),
+  interestType: z.enum(['filhote', 'ninhada', 'lista_espera']),
+  animalId: z.string().optional(),
+  litterId: z.string().optional(),
+  preferredSex: z.enum(['macho', 'femea', 'indiferente']),
+  preferredColor: z.string().trim().max(80).optional(),
+  notes: z.string().trim().max(1500).optional(),
+  lgpdAcknowledged: z.boolean().refine((v) => v === true, {
+    message: 'Confirme ciência da Política de Privacidade para registrar sua pré-reserva.',
+  }),
 });

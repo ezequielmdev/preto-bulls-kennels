@@ -12,6 +12,8 @@ import type {
   LgpdRequest,
   LgpdRequestStatus,
   Litter,
+  PuppyReservation,
+  ReservationStatus,
   SecurityEvent,
   SiteSettings,
   Testimonial,
@@ -26,6 +28,7 @@ export interface DashboardMetrics {
   reserved: number;
   sold: number;
   publishedListings: number;
+  pendingReservations: number;
   pendingLgpdRequests: number;
   unreadContacts: number;
   unresolvedAlerts: number;
@@ -96,12 +99,16 @@ export async function deletePublicMediaPaths(paths: string[]): Promise<void> {
 
 export async function fetchDashboardMetrics(): Promise<DashboardMetrics> {
   const supabase = requireSupabaseClient();
-  const [animalsRes, logsRes, alertsRes, lgpdRes, contactsRes] = await Promise.all([
+  const [animalsRes, logsRes, alertsRes, lgpdRes, contactsRes, reservationsRes] = await Promise.all([
     supabase.from('animals').select('category, availability, is_published'),
     supabase.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(12),
     supabase.from('security_events').select('*').order('created_at', { ascending: false }).limit(8),
     supabase.from('lgpd_requests').select('id', { count: 'exact', head: true }).in('status', ['pendente', 'em_analise']),
     supabase.from('contact_messages').select('id', { count: 'exact', head: true }).eq('status', 'novo'),
+    supabase
+      .from('puppy_reservations')
+      .select('id', { count: 'exact', head: true })
+      .in('status', ['nova', 'em_contato', 'aguardando_sinal']),
   ]);
 
   if (animalsRes.error) {
@@ -123,6 +130,7 @@ export async function fetchDashboardMetrics(): Promise<DashboardMetrics> {
     reserved: animals.filter((a) => a.availability === 'reservado').length,
     sold: animals.filter((a) => a.availability === 'vendido').length,
     publishedListings: animals.filter((a) => a.is_published).length,
+    pendingReservations: reservationsRes.error ? 0 : (reservationsRes.count ?? 0),
     pendingLgpdRequests: lgpdRes.count ?? 0,
     unreadContacts: contactsRes.count ?? 0,
     unresolvedAlerts: recentAlerts.filter((e) => !e.resolved).length,
@@ -182,7 +190,7 @@ export async function fetchAdminAnimalById(id: string): Promise<Animal | null> {
 }
 
 export async function saveAnimal(
-  payload: Omit<Animal, 'id' | 'created_at' | 'updated_at' | 'media' | 'litter'>,
+  payload: Omit<Animal, 'id' | 'created_at' | 'updated_at' | 'media' | 'litter' | 'sire' | 'dam'>,
   existingId?: string,
 ): Promise<Animal> {
   const supabase = requireSupabaseClient();
@@ -354,7 +362,7 @@ export async function fetchAdminLitters(): Promise<Litter[]> {
 }
 
 export async function saveLitter(
-  payload: Omit<Litter, 'id' | 'created_at' | 'updated_at' | 'media' | 'puppies'>,
+  payload: Omit<Litter, 'id' | 'created_at' | 'updated_at' | 'media' | 'puppies' | 'sire' | 'dam'>,
   existingId?: string,
 ): Promise<Litter> {
   const supabase = requireSupabaseClient();
@@ -681,5 +689,56 @@ export async function revokeAdminUserSessions(targetUserId: string): Promise<voi
   });
   if (error || data?.error) {
     throw new Error(data?.error ?? toSafeUserError(error, 'Não foi possível revogar as sessões.'));
+  }
+}
+
+// =============================================================================
+// RESERVATIONS MANAGEMENT (Painel de Reservas no /admin)
+// =============================================================================
+
+export async function fetchAdminReservations(): Promise<PuppyReservation[]> {
+  const supabase = requireSupabaseClient();
+  const { data, error } = await supabase
+    .from('puppy_reservations')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) {
+    throw new Error(toSafeUserError(error, 'Erro ao carregar reservas de filhotes.'));
+  }
+  return (data ?? []) as PuppyReservation[];
+}
+
+export async function updateReservation(
+  id: string,
+  payload: { status: ReservationStatus; admin_notes?: string | null },
+): Promise<void> {
+  const supabase = requireSupabaseClient();
+  const { data: userRes } = await supabase.auth.getUser();
+  const { error } = await supabase
+    .from('puppy_reservations')
+    .update({
+      ...payload,
+      handled_by: userRes.user?.id ?? null,
+    })
+    .eq('id', id);
+
+  if (error) {
+    throw new Error(toSafeUserError(error, 'Erro ao atualizar reserva.'));
+  }
+}
+
+export async function anonymizeReservation(id: string): Promise<void> {
+  const supabase = requireSupabaseClient();
+  const { error } = await supabase.rpc('anonymize_reservation', { p_reservation_id: id });
+  if (error) {
+    throw new Error(toSafeUserError(error, 'Erro ao anonimizar reserva (LGPD).'));
+  }
+}
+
+export async function deleteReservation(id: string): Promise<void> {
+  const supabase = requireSupabaseClient();
+  const { error } = await supabase.from('puppy_reservations').delete().eq('id', id);
+  if (error) {
+    throw new Error(toSafeUserError(error, 'Erro ao excluir reserva.'));
   }
 }

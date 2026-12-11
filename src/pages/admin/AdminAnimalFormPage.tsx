@@ -6,6 +6,7 @@ import { useSeo } from '@/hooks/useSeo';
 import {
   addAnimalMedia,
   fetchAdminAnimalById,
+  fetchAdminAnimals,
   fetchAdminLitters,
   removeAnimalMedia,
   reorderAnimalMedia,
@@ -13,7 +14,7 @@ import {
   saveAnimal,
   setPrimaryAnimalMedia,
 } from '@/services/adminApi';
-import type { AnimalAvailability, AnimalCategory, AnimalMedia, AnimalSex, Litter } from '@/types/domain';
+import type { Animal, AnimalAvailability, AnimalCategory, AnimalMedia, AnimalSex, Litter } from '@/types/domain';
 import { MAX_FILES_PER_BATCH, validateMediaFile } from '@/utils/fileValidation';
 import { calculateAgeLabel } from '@/utils/format';
 import { slugify } from '@/utils/security';
@@ -33,6 +34,7 @@ export function AdminAnimalFormPage() {
   const navigate = useNavigate();
 
   const [litters, setLitters] = useState<Litter[]>([]);
+  const [adultPool, setAdultPool] = useState<Animal[]>([]);
   const [loading, setLoading] = useState(isEditing);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -63,6 +65,14 @@ export function AdminAnimalFormPage() {
   const [videoUrl, setVideoUrl] = useState('');
   const [isPublished, setIsPublished] = useState(false);
   const [isFeatured, setIsFeatured] = useState(false);
+  const [isPlantel, setIsPlantel] = useState(false);
+  const [sireAnimalId, setSireAnimalId] = useState('');
+  const [damAnimalId, setDamAnimalId] = useState('');
+  const [sireName, setSireName] = useState('');
+  const [damName, setDamName] = useState('');
+  const [colorCoat, setColorCoat] = useState('');
+  const [weightKg, setWeightKg] = useState('');
+  const [bloodlineTag, setBloodlineTag] = useState('Pit Monster');
 
   // Existing media (edit mode) + pending files (create mode)
   const [existingMedia, setExistingMedia] = useState<AnimalMedia[]>([]);
@@ -76,7 +86,10 @@ export function AdminAnimalFormPage() {
 
   useEffect(() => {
     void fetchAdminLitters().then(setLitters).catch(() => {});
-  }, []);
+    void fetchAdminAnimals()
+      .then((rows) => setAdultPool(rows.filter((a) => a.category === 'adulto' && a.id !== id)))
+      .catch(() => {});
+  }, [id]);
 
   useEffect(() => {
     if (!isEditing || !id) return;
@@ -107,6 +120,14 @@ export function AdminAnimalFormPage() {
         setVideoUrl(animal.video_url ?? '');
         setIsPublished(animal.is_published);
         setIsFeatured(animal.is_featured);
+        setIsPlantel(Boolean(animal.is_plantel));
+        setSireAnimalId(animal.sire_animal_id ?? '');
+        setDamAnimalId(animal.dam_animal_id ?? '');
+        setSireName(animal.sire_name ?? '');
+        setDamName(animal.dam_name ?? '');
+        setColorCoat(animal.color_coat ?? '');
+        setWeightKg(animal.weight_kg ?? '');
+        setBloodlineTag(animal.bloodline_tag ?? '');
         setExistingMedia(animal.media ?? []);
       } catch (err) {
         if (!cancelled) setError(err instanceof Error ? err.message : 'Erro ao carregar animal.');
@@ -278,6 +299,14 @@ export function AdminAnimalFormPage() {
       video_url: videoUrl,
       is_published: isPublished,
       is_featured: isFeatured,
+      is_plantel: isPlantel,
+      sire_animal_id: sireAnimalId || null,
+      dam_animal_id: damAnimalId || null,
+      sire_name: sireName || null,
+      dam_name: damName || null,
+      color_coat: colorCoat || null,
+      weight_kg: weightKg || null,
+      bloodline_tag: bloodlineTag || null,
     });
 
     if (!parsed.success) {
@@ -318,6 +347,14 @@ export function AdminAnimalFormPage() {
           video_url: parsed.data.video_url || null,
           is_published: parsed.data.is_published,
           is_featured: parsed.data.is_featured,
+          is_plantel: parsed.data.is_plantel,
+          sire_animal_id: parsed.data.sire_animal_id ?? null,
+          dam_animal_id: parsed.data.dam_animal_id ?? null,
+          sire_name: parsed.data.sire_name ?? null,
+          dam_name: parsed.data.dam_name ?? null,
+          color_coat: parsed.data.color_coat ?? null,
+          weight_kg: parsed.data.weight_kg ?? null,
+          bloodline_tag: parsed.data.bloodline_tag ?? null,
           display_order: 0,
         },
         isEditing ? id : undefined,
@@ -397,10 +434,16 @@ export function AdminAnimalFormPage() {
                 <select
                   id="animal-category"
                   value={category}
-                  onChange={(e) => setCategory(e.target.value as AnimalCategory)}
+                  onChange={(e) => {
+                    const nextCat = e.target.value as AnimalCategory;
+                    setCategory(nextCat);
+                    if (!isEditing && nextCat === 'adulto') {
+                      setIsPlantel(true);
+                    }
+                  }}
                 >
                   <option value="filhote">Filhote</option>
-                  <option value="adulto">Cão Adulto</option>
+                  <option value="adulto">Cão Adulto / Plantel</option>
                 </select>
               </div>
 
@@ -501,6 +544,41 @@ export function AdminAnimalFormPage() {
             </div>
 
             <div className="form-grid">
+              <div className="field">
+                <label htmlFor="animal-color">Pelagem / Cor (opcional)</label>
+                <input
+                  id="animal-color"
+                  type="text"
+                  placeholder="Ex: Blue Nose, Black, Merle, Lilac"
+                  value={colorCoat}
+                  onChange={(e) => setColorCoat(e.target.value)}
+                />
+              </div>
+
+              <div className="field">
+                <label htmlFor="animal-weight">Peso documentado (opcional)</label>
+                <input
+                  id="animal-weight"
+                  type="text"
+                  placeholder="Ex: 48 kg"
+                  value={weightKg}
+                  onChange={(e) => setWeightKg(e.target.value)}
+                />
+              </div>
+
+              <div className="field">
+                <label htmlFor="animal-bloodline-tag">Etiqueta de raça/linhagem</label>
+                <input
+                  id="animal-bloodline-tag"
+                  type="text"
+                  placeholder="Ex: Pit Monster"
+                  value={bloodlineTag}
+                  onChange={(e) => setBloodlineTag(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div className="form-grid">
               <label className="checkbox-row">
                 <input type="checkbox" checked={showPrice} onChange={(e) => setShowPrice(e.target.checked)} />
                 <span>Exibir preço publicamente no anúncio</span>
@@ -513,6 +591,81 @@ export function AdminAnimalFormPage() {
                 <input type="checkbox" checked={isFeatured} onChange={(e) => setIsFeatured(e.target.checked)} />
                 <span>Destacar na página inicial</span>
               </label>
+              {category === 'adulto' && (
+                <label className="checkbox-row">
+                  <input type="checkbox" checked={isPlantel} onChange={(e) => setIsPlantel(e.target.checked)} />
+                  <span>Exibir em <strong>Nosso Plantel</strong> ({sex === 'macho' ? 'Padreador' : 'Matriz'})</span>
+                </label>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Parentesco Visual (Pai x Mãe com fotos) */}
+        <div className="card">
+          <div className="card__body form-stack">
+            <h2 className="font-heading" style={{ margin: 0, fontSize: '1.05rem' }}>
+              Parentesco (Pai × Mãe com Imagens)
+            </h2>
+            <p className="text-muted" style={{ margin: 0, fontSize: '0.85rem' }}>
+              Selecione o Padreador (Pai) e a Matriz (Mãe) cadastrados no Plantel para exibir automaticamente as
+              fotografias dos pais no card e na página individual do filhote.
+            </p>
+            <div className="form-grid">
+              <div className="field">
+                <label htmlFor="animal-sire-id">Pai / Padreador cadastrado no Plantel</label>
+                <select
+                  id="animal-sire-id"
+                  value={sireAnimalId}
+                  onChange={(e) => setSireAnimalId(e.target.value)}
+                >
+                  <option value="">Nenhum selecionado</option>
+                  {adultPool
+                    .filter((a) => a.sex === 'macho')
+                    .map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name}
+                      </option>
+                    ))}
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="animal-dam-id">Mãe / Matriz cadastrada no Plantel</label>
+                <select
+                  id="animal-dam-id"
+                  value={damAnimalId}
+                  onChange={(e) => setDamAnimalId(e.target.value)}
+                >
+                  <option value="">Nenhuma selecionada</option>
+                  {adultPool
+                    .filter((a) => a.sex === 'femea')
+                    .map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name}
+                      </option>
+                    ))}
+                </select>
+              </div>
+              <div className="field">
+                <label htmlFor="animal-sire-name">Ou nome do Pai (se não estiver cadastrado)</label>
+                <input
+                  id="animal-sire-name"
+                  type="text"
+                  placeholder="Opcional"
+                  value={sireName}
+                  onChange={(e) => setSireName(e.target.value)}
+                />
+              </div>
+              <div className="field">
+                <label htmlFor="animal-dam-name">Ou nome da Mãe (se não estiver cadastrada)</label>
+                <input
+                  id="animal-dam-name"
+                  type="text"
+                  placeholder="Opcional"
+                  value={damName}
+                  onChange={(e) => setDamName(e.target.value)}
+                />
+              </div>
             </div>
           </div>
         </div>
