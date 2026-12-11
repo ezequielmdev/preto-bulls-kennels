@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="Emblema Preto Bulls Kennels">
+  <defs>
+    <linearGradient id="pbk-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e2e8f0" />
+      <stop offset="45%" stop-color="#60a5fa" />
+      <stop offset="100%" stop-color="#1d4ed8" />
+    </linearGradient>
+    <linearGradient id="pbk-bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#111622" />
+      <stop offset="100%" stop-color="#06080c" />
+    </linearGradient>
+  </defs>
+  <path
+    d="M60 6 L108 24 L102 74 C98 94 80 108 60 114 C40 108 22 94 18 74 L12 24 Z"
+    fill="url(#pbk-bg)"
+    stroke="url(#pbk-metal)"
+    stroke-width="4"
+  />
+  <path
+    d="M60 15 L99 30 L94 72 C90 88 76 100 60 105 C44 100 30 88 26 72 L21 30 Z"
+    fill="none"
+    stroke="#334155"
+    stroke-width="1.5"
+  />
+  <text
+    x="60"
+    y="63"
+    text-anchor="middle"
+    fill="url(#pbk-metal)"
+    font-family="Cinzel, Georgia, serif"
+    font-weight="800"
+    font-size="30"
+    letter-spacing="2"
+  >
+    PBK
+  </text>
+  <line x1="34" y1="73" x2="86" y2="73" stroke="url(#pbk-metal)" stroke-width="1.8" stroke-linecap="round" />
+  <text
+    x="60"
+    y="86"
+    text-anchor="middle"
+    fill="#cbd5e1"
+    font-family="Montserrat, Arial, sans-serif"
+    font-weight="700"
+    font-size="8.5"
+    letter-spacing="2.4"
+  >
+    KENNELS
+  </text>
+</svg>

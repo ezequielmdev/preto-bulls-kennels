@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <title>PRETO BULLS KENNELS — Redirecionando…</title>
+    <script>
+      (function () {
+        // Suporta GitHub Pages em domínio próprio (pathSegmentsToKeep = 0)
+        // ou em subpasta /repositorio/ (ajuste se publicar sem domínio próprio).
+        var l = window.location;
+        var pathSegmentsToKeep = 0;
+        var basePath = l.pathname
+          .split('/')
+          .slice(0, 1 + pathSegmentsToKeep)
+          .join('/');
+        var routePath = l.pathname
+          .slice(basePath.length)
+          .replace(/^\/?/, '/');
+        var query = l.search ? '&' + l.search.slice(1) : '';
+        var redirectUrl =
+          l.protocol +
+          '//' +
+          l.hostname +
+          (l.port ? ':' + l.port : '') +
+          basePath +
+          '/?p=' +
+          encodeURIComponent(routePath) +
+          query +
+          l.hash;
+        l.replace(redirectUrl);
+      })();
+    </script>
+  </head>
+  <body style="background:#07090d;color:#f8fafc;font-family:sans-serif;padding:2rem;">
+    <p>Carregando PRETO BULLS KENNELS…</p>
+  </body>
+</html>

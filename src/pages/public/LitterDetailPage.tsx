@@ -1,0 +1,136 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, Calendar, MessageCircle } from 'lucide-react';
+import { AnimalCard } from '@/components/common/AnimalCard';
+import { useSite } from '@/contexts/SiteContext';
+import { useSeo } from '@/hooks/useSeo';
+import { fetchPublishedLitterBySlug } from '@/services/publicApi';
+import type { Litter } from '@/types/domain';
+import { formatDatePtBr, LABELS } from '@/utils/format';
+import { buildWhatsAppUrl, WHATSAPP_MESSAGES } from '@/utils/security';
+
+export function LitterDetailPage() {
+  const { slug } = useParams<{ slug: string }>();
+  const { settings } = useSite();
+  const [litter, setLitter] = useState<Litter | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (!slug) return;
+    let cancelled = false;
+    async function load() {
+      setLoading(true);
+      try {
+        const data = await fetchPublishedLitterBySlug(slug!);
+        if (!cancelled) setLitter(data);
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    void load();
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
+
+  useSeo({
+    title: litter ? `Ninhada ${litter.name}` : 'Detalhes da Ninhada',
+    description: litter?.description ?? undefined,
+    image: litter?.cover_image_url,
+  });
+
+  if (loading) {
+    return (
+      <section className="section">
+        <div className="container">
+          <p className="text-muted">Carregando ninhada…</p>
+        </div>
+      </section>
+    );
+  }
+
+  if (!litter) {
+    return (
+      <section className="section">
+        <div className="container">
+          <div className="empty-state">
+            <h1>Ninhada não encontrada</h1>
+            <Link to="/ninhadas" className="btn btn-primary btn-sm">
+              <ArrowLeft size={14} aria-hidden="true" />
+              Voltar às ninhadas
+            </Link>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const waUrl = buildWhatsAppUrl(WHATSAPP_MESSAGES.litter(litter.name), settings.whatsapp_number);
+
+  return (
+    <section className="section">
+      <div className="container">
+        <div style={{ marginBottom: '1.5rem' }}>
+          <Link to="/ninhadas" className="btn btn-secondary btn-sm">
+            <ArrowLeft size={14} aria-hidden="true" />
+            Voltar às ninhadas
+          </Link>
+        </div>
+
+        <div className="card" style={{ marginBottom: '2.25rem' }}>
+          <div className="grid-2" style={{ gap: 0 }}>
+            {litter.cover_image_url && (
+              <div className="animal-card__media" style={{ minHeight: '280px' }}>
+                <img src={litter.cover_image_url} alt={`Ninhada ${litter.name}`} />
+              </div>
+            )}
+            <div className="card__body" style={{ padding: '1.75rem' }}>
+              <span className="badge badge--blue">{LABELS.litterStatus[litter.status]}</span>
+              <h1 className="section-title text-metallic" style={{ marginTop: '0.65rem' }}>
+                {litter.name}
+              </h1>
+
+              {litter.birth_date && (
+                <p className="text-muted" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                  <Calendar size={15} aria-hidden="true" />
+                  Nascimento: {formatDatePtBr(litter.birth_date)}
+                </p>
+              )}
+
+              {(litter.sire_name || litter.dam_name) && (
+                <div className="alert" style={{ marginBottom: '1rem' }}>
+                  {litter.sire_name && <div><strong>Padreador (Pai):</strong> {litter.sire_name}</div>}
+                  {litter.dam_name && <div><strong>Matriz (Mãe):</strong> {litter.dam_name}</div>}
+                </div>
+              )}
+
+              {litter.description && <p style={{ whiteSpace: 'pre-line' }}>{litter.description}</p>}
+
+              <a href={waUrl} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp">
+                <MessageCircle size={16} aria-hidden="true" />
+                Saber mais sobre a ninhada {litter.name}
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <h2 className="section-title" style={{ marginBottom: '1.25rem' }}>
+          Filhotes desta Ninhada ({litter.puppies?.length ?? 0})
+        </h2>
+
+        {litter.puppies && litter.puppies.length > 0 ? (
+          <div className="grid-cards">
+            {litter.puppies.map((puppy) => (
+              <AnimalCard key={puppy.id} animal={puppy} />
+            ))}
+          </div>
+        ) : (
+          <div className="empty-state">
+            <h3>Filhotes individuais ainda não publicados</h3>
+            <p>Assim que os filhotes desta ninhada forem cadastrados e publicados, cada um aparecerá aqui.</p>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
