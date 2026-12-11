@@ -1,5 +1,5 @@
 import { describe, expect, it, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { AppRoutes } from '@/App';
 import { AuthProvider } from '@/contexts/AuthContext';
@@ -58,7 +58,7 @@ describe('Interface Pública, LGPD e Proteção de Rotas Admin', () => {
     expect(screen.queryByRole('heading', { name: /Dashboard Administrativo/i })).not.toBeInTheDocument();
   });
 
-  it('oculta links públicos do painel admin e abre /admin após 7 cliques em Porto Alegre – RS no Atendimento', () => {
+  it('oculta links públicos do painel admin e abre /admin após 7 cliques em Porto Alegre – RS no Atendimento', async () => {
     renderAt('/');
     expect(screen.queryByRole('link', { name: /Painel Administrativo/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Área Administrativa/i })).not.toBeInTheDocument();
@@ -69,6 +69,8 @@ describe('Interface Pública, LGPD e Proteção de Rotas Admin', () => {
     for (let i = 0; i < 7; i++) {
       fireEvent.click(locationItem);
     }
-    expect(screen.queryByRole('heading', { level: 1, name: /PRETO BULLS KENNELS/i })).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(screen.queryByRole('heading', { level: 1, name: /PRETO BULLS KENNELS/i })).not.toBeInTheDocument();
+    });
   });
 });
