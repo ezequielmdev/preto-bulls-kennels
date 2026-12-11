@@ -95,7 +95,7 @@ export function PrivacyPolicyPage() {
         </p>
         <p>
           <Link to="/privacidade/solicitacao" className="btn btn-primary btn-sm">
-            Abrir Canal de Solicitação do Titular (LGPD)
+            Consultar Direitos do Titular (LGPD)
           </Link>
         </p>
       </div>
