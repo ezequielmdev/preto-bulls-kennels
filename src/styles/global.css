@@ -1054,6 +1054,18 @@ textarea {
   padding: 0.35rem 0;
   cursor: default;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  outline: none;
+}
+
+.footer-links .footer-contact-row--link {
+  cursor: pointer;
+}
+
+.footer-links .footer-contact-row:active,
+.footer-links .footer-contact-row:focus {
+  outline: none;
+  background: transparent;
 }
 
 .footer-contact-icon {
