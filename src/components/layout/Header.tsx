@@ -1,9 +1,8 @@
 import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Menu, MessageCircle, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { BRAND_CONSTANTS } from '@/config/env';
 import { useSite } from '@/contexts/SiteContext';
-import { buildWhatsAppUrl, WHATSAPP_MESSAGES } from '@/utils/security';
 
 const NAV_LINKS = [
   { to: '/', label: 'Início', end: true },
@@ -20,7 +19,6 @@ export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const logoSrc = settings.logo_url || BRAND_CONSTANTS.defaultLogoPath;
-  const whatsappUrl = buildWhatsAppUrl(WHATSAPP_MESSAGES.general(), settings.whatsapp_number);
 
   return (
     <header className="site-header">
@@ -46,15 +44,6 @@ export function Header() {
               {item.label}
             </NavLink>
           ))}
-          <a
-            href={whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-whatsapp btn-sm"
-          >
-            <MessageCircle size={15} aria-hidden="true" />
-            WhatsApp
-          </a>
         </nav>
 
         <button
@@ -82,16 +71,6 @@ export function Header() {
                 {item.label}
               </NavLink>
             ))}
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-whatsapp"
-              style={{ marginTop: '0.5rem' }}
-            >
-              <MessageCircle size={16} aria-hidden="true" />
-              Falar no WhatsApp
-            </a>
           </nav>
         </div>
       )}
