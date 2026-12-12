@@ -480,9 +480,9 @@ textarea {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: 70% 24%;
-  opacity: 0.9;
-  filter: contrast(1.06) brightness(0.95);
+  object-position: 64% 18%;
+  opacity: 0.96;
+  filter: contrast(1.04) brightness(0.96);
   pointer-events: none;
 }
 
@@ -1724,24 +1724,24 @@ a.parentage-mini__name:hover {
     align-items: center;
   }
 
-  /* Hero fotográfico mobile: mostra o Pit Monster no topo e texto nítido embaixo */
+  /* Hero fotográfico mobile: mostra o Pit Monster 100% livre no topo e texto nítido embaixo */
   .hero {
-    min-height: 540px;
+    min-height: 580px;
     align-items: flex-end;
-    padding: 12.5rem 0 2.5rem;
+    padding: 16.5rem 0 2.5rem;
   }
 
   .hero__bg-img {
-    object-position: 62% 16%;
-    opacity: 0.88;
+    object-position: 63% 10%;
+    opacity: 0.96;
   }
 
   .hero__scrim {
     background: linear-gradient(
       180deg,
-      rgba(7, 7, 8, 0.25) 0%,
-      rgba(7, 7, 8, 0.55) 36%,
-      rgba(7, 7, 8, 0.94) 68%,
+      rgba(7, 7, 8, 0.08) 0%,
+      rgba(7, 7, 8, 0.16) 36%,
+      rgba(7, 7, 8, 0.88) 62%,
       rgba(7, 7, 8, 0.99) 100%
     );
   }
@@ -1752,15 +1752,13 @@ a.parentage-mini__name:hover {
   }
 
   .hero__crest-row {
-    flex-direction: column;
     justify-content: center;
     gap: 0.55rem;
-    margin-bottom: 0.65rem;
+    margin-bottom: 0.55rem;
   }
 
   .hero__crest-logo {
-    width: 72px;
-    height: 72px;
+    display: none;
   }
 
   .hero__title {
