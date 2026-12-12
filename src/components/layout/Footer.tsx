@@ -138,7 +138,19 @@ export function Footer() {
           <span>
             © {year} {settings.brand_name}. Todos os direitos reservados.
           </span>
-          <span>Porto Alegre – RS • Criação Responsável de Pit Monster</span>
+          <span>
+            Desenvolvido por{' '}
+            <a
+              href="https://www.instagram.com/ezequiel.marquesc/"
+              target="_blank"
+              rel="noopener noreferrer"
+              draggable={false}
+              className="footer-credit-link"
+            >
+              <Instagram size={13} aria-hidden="true" />
+              @ezequiel.marquesc
+            </a>
+          </span>
         </div>
       </div>
     </footer>
