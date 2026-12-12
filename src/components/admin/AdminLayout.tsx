@@ -18,6 +18,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import { BRAND_CONSTANTS } from '@/config/env';
 import { useAuth } from '@/contexts/AuthContext';
 import { LABELS } from '@/utils/format';
 
@@ -60,6 +61,11 @@ export function AdminLayout() {
           >
             {drawerOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
+          <img
+            src={BRAND_CONSTANTS.defaultLogoPath}
+            alt={BRAND_CONSTANTS.brandName}
+            style={{ width: 38, height: 38, objectFit: 'contain', flexShrink: 0 }}
+          />
           <div>
             <strong className="font-display text-metallic" style={{ fontSize: '0.98rem' }}>
               PRETO BULLS CMS

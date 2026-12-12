@@ -85,11 +85,26 @@ export function AdminAnimalFormPage() {
   });
 
   useEffect(() => {
-    void fetchAdminLitters().then(setLitters).catch(() => {});
+    void fetchAdminLitters()
+      .then((rows) => {
+        setLitters(rows);
+        const initialLitter = searchParams.get('litterId');
+        if (!isEditing && initialLitter) {
+          const matched = rows.find((l) => l.id === initialLitter);
+          if (matched) {
+            if (matched.birth_date) setBirthDate((prev) => prev || matched.birth_date || '');
+            if (matched.sire_animal_id) setSireAnimalId((prev) => prev || matched.sire_animal_id || '');
+            if (matched.dam_animal_id) setDamAnimalId((prev) => prev || matched.dam_animal_id || '');
+            if (matched.sire_name) setSireName((prev) => prev || matched.sire_name || '');
+            if (matched.dam_name) setDamName((prev) => prev || matched.dam_name || '');
+          }
+        }
+      })
+      .catch(() => {});
     void fetchAdminAnimals()
       .then((rows) => setAdultPool(rows.filter((a) => a.category === 'adulto' && a.id !== id)))
       .catch(() => {});
-  }, [id]);
+  }, [id, isEditing, searchParams]);
 
   useEffect(() => {
     if (!isEditing || !id) return;
@@ -474,7 +489,18 @@ export function AdminAnimalFormPage() {
                 <select
                   id="animal-litter"
                   value={litterId}
-                  onChange={(e) => setLitterId(e.target.value)}
+                  onChange={(e) => {
+                    const nextLitterId = e.target.value;
+                    setLitterId(nextLitterId);
+                    const matched = litters.find((l) => l.id === nextLitterId);
+                    if (matched) {
+                      if (!birthDate && matched.birth_date) setBirthDate(matched.birth_date);
+                      if (!sireAnimalId && matched.sire_animal_id) setSireAnimalId(matched.sire_animal_id);
+                      if (!damAnimalId && matched.dam_animal_id) setDamAnimalId(matched.dam_animal_id);
+                      if (!sireName && matched.sire_name) setSireName(matched.sire_name);
+                      if (!damName && matched.dam_name) setDamName(matched.dam_name);
+                    }
+                  }}
                 >
                   <option value="">Sem vínculo de ninhada</option>
                   {litters.map((l) => (
@@ -769,7 +795,7 @@ export function AdminAnimalFormPage() {
             {existingMedia.length > 0 && (
               <div className="grid-cards">
                 {existingMedia.map((m, idx) => (
-                  <div key={m.id} className="card" style={{ background: '#080c14' }}>
+                  <div key={m.id} className="card" style={{ background: '#0e0f12' }}>
                     <div className="animal-card__media">
                       {m.media_type === 'video' ? (
                         <video src={m.public_url} controls style={{ width: '100%', height: '100%' }} />
@@ -837,7 +863,7 @@ export function AdminAnimalFormPage() {
             {!isEditing && pendingFiles.length > 0 && (
               <div className="grid-cards">
                 {pendingFiles.map((p, idx) => (
-                  <div key={p.id} className="card" style={{ background: '#080c14' }}>
+                  <div key={p.id} className="card" style={{ background: '#0e0f12' }}>
                     <div className="animal-card__media">
                       <img src={p.previewUrl} alt={`Prévia ${idx + 1}`} />
                       {p.isPrimary && (

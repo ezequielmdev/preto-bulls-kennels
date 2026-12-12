@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Edit, Eye, EyeOff, Plus, Star, Trash2 } from 'lucide-react';
+import { Crown, Edit, Eye, EyeOff, Plus, Star, Trash2 } from 'lucide-react';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { useSeo } from '@/hooks/useSeo';
 import { deleteAnimal, fetchAdminAnimals, updateAnimalQuickStatus } from '@/services/adminApi';
@@ -11,7 +11,7 @@ export function AdminAnimalsPage() {
   const [animals, setAnimals] = useState<Animal[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [filterCat, setFilterCat] = useState<'todos' | 'filhote' | 'adulto'>('todos');
+  const [filterCat, setFilterCat] = useState<'todos' | 'filhote' | 'plantel' | 'adulto'>('todos');
   const [targetDelete, setTargetDelete] = useState<Animal | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -77,7 +77,13 @@ export function AdminAnimalsPage() {
     }
   }
 
-  const visible = animals.filter((a) => filterCat === 'todos' || a.category === filterCat);
+  const visible = animals.filter((a) => {
+    if (filterCat === 'todos') return true;
+    if (filterCat === 'plantel') return a.category === 'adulto' && Boolean(a.is_plantel);
+    return a.category === filterCat;
+  });
+
+  const animalNameById = new Map(animals.map((a) => [a.id, a.name]));
 
   return (
     <div className="form-stack">
@@ -97,14 +103,20 @@ export function AdminAnimalsPage() {
       </div>
 
       <div className="filter-pills">
-        {(['todos', 'filhote', 'adulto'] as const).map((c) => (
+        {(['todos', 'filhote', 'plantel', 'adulto'] as const).map((c) => (
           <button
             key={c}
             type="button"
             className={`filter-pill ${filterCat === c ? 'active' : ''}`}
             onClick={() => setFilterCat(c)}
           >
-            {c === 'todos' ? `Todos (${animals.length})` : c === 'filhote' ? 'Filhotes' : 'Adultos'}
+            {c === 'todos'
+              ? `Todos (${animals.length})`
+              : c === 'filhote'
+                ? `Filhotes (${animals.filter((a) => a.category === 'filhote').length})`
+                : c === 'plantel'
+                  ? `Plantel / Pais (${animals.filter((a) => a.category === 'adulto' && a.is_plantel).length})`
+                  : `Adultos (${animals.filter((a) => a.category === 'adulto').length})`}
           </button>
         ))}
       </div>
@@ -133,6 +145,10 @@ export function AdminAnimalsPage() {
             <tbody>
               {visible.map((animal) => {
                 const thumb = animal.media?.find((m) => m.is_primary) ?? animal.media?.[0];
+                const sireLabel =
+                  (animal.sire_animal_id ? animalNameById.get(animal.sire_animal_id) : null) || animal.sire_name;
+                const damLabel =
+                  (animal.dam_animal_id ? animalNameById.get(animal.dam_animal_id) : null) || animal.dam_name;
                 return (
                   <tr key={animal.id}>
                     <td>
@@ -149,15 +165,26 @@ export function AdminAnimalsPage() {
                               width: 48,
                               height: 48,
                               borderRadius: 6,
-                              background: '#0a0f18',
-                              border: '1px solid rgba(148,163,184,0.2)',
+                              background: '#0b0c0e',
+                              border: '1px solid rgba(255,255,255,0.14)',
                             }}
                           />
                         )}
                         <div>
-                          <strong>{animal.name}</strong>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', flexWrap: 'wrap' }}>
+                            <strong>{animal.name}</strong>
+                            {animal.is_plantel && animal.category === 'adulto' && (
+                              <span className="badge badge--blue" style={{ padding: '0.15rem 0.45rem', fontSize: '0.62rem' }}>
+                                <Crown size={10} aria-hidden="true" />
+                                {animal.sex === 'macho' ? 'Padreador' : 'Matriz'}
+                              </span>
+                            )}
+                          </div>
                           <div className="text-muted" style={{ fontSize: '0.78rem' }}>
                             /animais/{animal.slug}
+                            {(sireLabel || damLabel) && (
+                              <span> • Pais: {sireLabel ?? '?'} × {damLabel ?? '?'}</span>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -172,8 +199,8 @@ export function AdminAnimalsPage() {
                         value={animal.availability}
                         onChange={(e) => void handleStatusChange(animal.id, e.target.value as AnimalAvailability)}
                         style={{
-                          background: '#080c14',
-                          border: '1px solid rgba(148,163,184,0.25)',
+                          background: '#0b0c0e',
+                          border: '1px solid rgba(255,255,255,0.18)',
                           borderRadius: 6,
                           padding: '0.35rem 0.55rem',
                         }}

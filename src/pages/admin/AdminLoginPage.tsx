@@ -113,7 +113,7 @@ export function AdminLoginPage() {
             </form>
 
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.84rem' }}>
-              <Link to="/admin/recuperar-senha" style={{ color: '#93c5fd' }}>
+              <Link to="/admin/recuperar-senha" style={{ color: 'var(--accent-gold-bright)' }}>
                 Esqueci minha senha
               </Link>
               <Link to="/" className="text-muted">

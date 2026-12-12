@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ShieldCheck, Trash2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { CalendarCheck, ShieldCheck, Trash2 } from 'lucide-react';
 import { useSeo } from '@/hooks/useSeo';
 import {
   anonymizeContactMessage,
@@ -86,6 +87,18 @@ export function AdminLgpdContactsPage() {
 
       {feedback && <div className="alert alert--success">{feedback}</div>}
       {error && <div className="alert alert--error">{error}</div>}
+      <div
+        className="alert alert--info"
+        style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.75rem' }}
+      >
+        <span>
+          As fichas completas de reserva e os documentos privados (RG/CPF/CNH e Comprovante de Residência) possuem
+          anonimização e exclusão LGPD dedicadas no <strong>Painel de Reservas</strong>.
+        </span>
+        <Link to="/admin/reservas" className="btn btn-secondary btn-sm">
+          <CalendarCheck size={14} aria-hidden="true" /> Abrir Reservas
+        </Link>
+      </div>
       {loading && <p className="text-muted">Carregando registros…</p>}
 
       {/* Solicitações de Titulares LGPD */}
@@ -169,13 +182,18 @@ export function AdminLgpdContactsPage() {
                             aria-label={`Status da mensagem de ${m.sender_name}`}
                             value={m.status}
                             disabled={m.status === 'anonimizado'}
-                            onChange={(e) =>
+                            onChange={(e) => {
+                              setError(null);
                               void updateContactMessageStatus(
                                 m.id,
                                 e.target.value as ContactMessage['status'],
-                              ).then(load)
-                            }
-                            style={{ background: '#080c14', border: '1px solid rgba(148,163,184,0.25)', borderRadius: 6, padding: '0.3rem 0.45rem' }}
+                              )
+                                .then(load)
+                                .catch((err) =>
+                                  setError(err instanceof Error ? err.message : 'Erro ao atualizar status.'),
+                                );
+                            }}
+                            style={{ background: '#0b0c0e', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 6, padding: '0.3rem 0.45rem' }}
                           >
                             <option value="novo">Novo</option>
                             <option value="em_atendimento">Em atendimento</option>

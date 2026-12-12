@@ -120,9 +120,9 @@ export function AdminUsersPage() {
               <div className="field">
                 <label htmlFor="usr-role">Função RBAC *</label>
                 <select id="usr-role" value={role} onChange={(e) => setRole(e.target.value as AdminRole)}>
-                  <option value="editor">Editor (Animais, Ninhadas, Galeria, Depoimentos)</option>
-                  <option value="admin">Administrador (+ LGPD, Configurações, Auditoria, Exclusões)</option>
-                  <option value="super_admin">Superadministrador (Controle total + Gestão de Usuários)</option>
+                  <option value="editor">Editor (Animais, Plantel, Ninhadas, Galeria, Depoimentos)</option>
+                  <option value="admin">Administrador (+ Reservas, Documentos Privados, LGPD, Configurações, Auditoria)</option>
+                  <option value="super_admin">Superadministrador (Controle total + Exclusões + Gestão de Usuários)</option>
                 </select>
               </div>
             </div>
@@ -162,7 +162,7 @@ export function AdminUsersPage() {
                       value={u.role}
                       disabled={u.id === profile.id}
                       onChange={(e) => void handleRoleUpdate(u, e.target.value as AdminRole, u.is_active)}
-                      style={{ background: '#080c14', border: '1px solid rgba(148,163,184,0.25)', borderRadius: 6, padding: '0.3rem 0.5rem' }}
+                      style={{ background: '#0b0c0e', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 6, padding: '0.3rem 0.5rem' }}
                     >
                       <option value="editor">{LABELS.role.editor}</option>
                       <option value="admin">{LABELS.role.admin}</option>

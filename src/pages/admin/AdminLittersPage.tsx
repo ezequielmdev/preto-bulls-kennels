@@ -230,7 +230,16 @@ export function AdminLittersPage() {
               </div>
               <div className="field">
                 <label htmlFor="lit-sire-id">Vincular Pai cadastrado (opcional)</label>
-                <select id="lit-sire-id" value={sireAnimalId} onChange={(e) => setSireAnimalId(e.target.value)}>
+                <select
+                  id="lit-sire-id"
+                  value={sireAnimalId}
+                  onChange={(e) => {
+                    const nextId = e.target.value;
+                    setSireAnimalId(nextId);
+                    const found = adults.find((a) => a.id === nextId);
+                    if (found && !sireName) setSireName(found.name);
+                  }}
+                >
                   <option value="">Nenhum</option>
                   {adults
                     .filter((a) => a.sex === 'macho')
@@ -243,7 +252,16 @@ export function AdminLittersPage() {
               </div>
               <div className="field">
                 <label htmlFor="lit-dam-id">Vincular Mãe cadastrada (opcional)</label>
-                <select id="lit-dam-id" value={damAnimalId} onChange={(e) => setDamAnimalId(e.target.value)}>
+                <select
+                  id="lit-dam-id"
+                  value={damAnimalId}
+                  onChange={(e) => {
+                    const nextId = e.target.value;
+                    setDamAnimalId(nextId);
+                    const found = adults.find((a) => a.id === nextId);
+                    if (found && !damName) setDamName(found.name);
+                  }}
+                >
                   <option value="">Nenhuma</option>
                   {adults
                     .filter((a) => a.sex === 'femea')
@@ -317,6 +335,18 @@ export function AdminLittersPage() {
                   <span className="badge badge--neutral">{l.is_published ? 'Publicada' : 'Rascunho'}</span>
                 </div>
                 <h3 className="font-heading" style={{ margin: 0 }}>{l.name}</h3>
+                {(l.sire_name || l.dam_name || l.sire_animal_id || l.dam_animal_id) && (
+                  <div style={{ fontSize: '0.84rem', color: 'var(--accent-gold-soft)' }}>
+                    Cruzamento:{' '}
+                    <strong>
+                      {adults.find((a) => a.id === l.sire_animal_id)?.name || l.sire_name || 'Pai a definir'}
+                    </strong>{' '}
+                    ×{' '}
+                    <strong>
+                      {adults.find((a) => a.id === l.dam_animal_id)?.name || l.dam_name || 'Mãe a definir'}
+                    </strong>
+                  </div>
+                )}
                 <div className="text-muted" style={{ fontSize: '0.84rem' }}>
                   Nascimento: {formatDatePtBr(l.birth_date)} • Filhotes cadastrados: {l.puppies?.length ?? 0}
                 </div>

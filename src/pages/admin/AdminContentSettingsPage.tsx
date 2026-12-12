@@ -1,5 +1,6 @@
 import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
-import { Save, Upload } from 'lucide-react';
+import { RotateCcw, Save, Upload } from 'lucide-react';
+import { BRAND_CONSTANTS } from '@/config/env';
 import { useSite } from '@/contexts/SiteContext';
 import { useSeo } from '@/hooks/useSeo';
 import {
@@ -92,6 +93,25 @@ export function AdminContentSettingsPage({ mode }: { mode: 'content' | 'settings
     }
   }
 
+  async function handleRestoreDefault(kind: 'logo' | 'hero') {
+    setFeedback(null);
+    const oldPath = kind === 'logo' ? logoPath : heroPath;
+    if (kind === 'logo') {
+      setLogoUrl(null);
+      setLogoPath(null);
+    } else {
+      setHeroUrl(null);
+      setHeroPath(null);
+    }
+    if (oldPath) {
+      await deletePublicMediaPaths([oldPath]).catch(() => {});
+    }
+    setFeedback({
+      type: 'success',
+      text: 'Imagem padrão restaurada! Clique em "Salvar alterações" para aplicar no site.',
+    });
+  }
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setSaving(true);
@@ -148,17 +168,18 @@ export function AdminContentSettingsPage({ mode }: { mode: 'content' | 'settings
                 </h2>
                 <div className="form-grid">
                   <div className="alert">
-                    <strong>Logotipo da Marca</strong>
-                    {logoUrl && (
-                      <img
-                        src={logoUrl}
-                        alt="Logotipo atual"
-                        style={{ width: 92, height: 92, objectFit: 'contain', margin: '0.75rem 0' }}
-                      />
-                    )}
-                    <div>
-                      <label className="btn btn-secondary btn-sm" style={{ cursor: 'pointer', marginTop: '0.5rem' }}>
-                        <Upload size={14} /> {uploadingField === 'logo' ? 'Enviando…' : 'Enviar logotipo oficial'}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+                      <strong>Logotipo da Marca</strong>
+                      <span className="badge badge--neutral">{logoUrl ? 'Personalizado' : 'Padrão Oficial'}</span>
+                    </div>
+                    <img
+                      src={logoUrl || BRAND_CONSTANTS.defaultLogoPath}
+                      alt="Logotipo atual"
+                      style={{ width: 92, height: 92, objectFit: 'contain', margin: '0.75rem 0' }}
+                    />
+                    <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+                      <label className="btn btn-secondary btn-sm" style={{ cursor: 'pointer' }}>
+                        <Upload size={14} /> {uploadingField === 'logo' ? 'Enviando…' : 'Trocar logotipo'}
                         <input
                           type="file"
                           accept="image/png,image/webp,image/jpeg"
@@ -166,21 +187,31 @@ export function AdminContentSettingsPage({ mode }: { mode: 'content' | 'settings
                           style={{ display: 'none' }}
                         />
                       </label>
+                      {logoUrl && (
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => void handleRestoreDefault('logo')}
+                        >
+                          <RotateCcw size={13} /> Restaurar padrão
+                        </button>
+                      )}
                     </div>
                   </div>
 
                   <div className="alert">
-                    <strong>Fotografia Principal do Banner (Hero)</strong>
-                    {heroUrl && (
-                      <img
-                        src={heroUrl}
-                        alt="Banner atual"
-                        style={{ width: '100%', height: 92, objectFit: 'cover', borderRadius: 6, margin: '0.75rem 0' }}
-                      />
-                    )}
-                    <div>
-                      <label className="btn btn-secondary btn-sm" style={{ cursor: 'pointer', marginTop: '0.5rem' }}>
-                        <Upload size={14} /> {uploadingField === 'hero' ? 'Enviando…' : 'Enviar foto Pit Monster'}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '0.5rem' }}>
+                      <strong>Fotografia Principal do Banner (Hero)</strong>
+                      <span className="badge badge--neutral">{heroUrl ? 'Personalizado' : 'Padrão Pit Monster'}</span>
+                    </div>
+                    <img
+                      src={heroUrl || BRAND_CONSTANTS.defaultHeroImagePath}
+                      alt="Banner atual"
+                      style={{ width: '100%', height: 92, objectFit: 'cover', borderRadius: 6, margin: '0.75rem 0' }}
+                    />
+                    <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+                      <label className="btn btn-secondary btn-sm" style={{ cursor: 'pointer' }}>
+                        <Upload size={14} /> {uploadingField === 'hero' ? 'Enviando…' : 'Trocar foto do topo'}
                         <input
                           type="file"
                           accept="image/jpeg,image/png,image/webp"
@@ -188,6 +219,15 @@ export function AdminContentSettingsPage({ mode }: { mode: 'content' | 'settings
                           style={{ display: 'none' }}
                         />
                       </label>
+                      {heroUrl && (
+                        <button
+                          type="button"
+                          className="btn btn-secondary btn-sm"
+                          onClick={() => void handleRestoreDefault('hero')}
+                        >
+                          <RotateCcw size={13} /> Restaurar padrão
+                        </button>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -246,7 +286,7 @@ export function AdminContentSettingsPage({ mode }: { mode: 'content' | 'settings
                   <input
                     id="cfg-canonical"
                     type="url"
-                    placeholder="https://pretobullskennels.com.br"
+                    placeholder="https://pretobullskennels.com"
                     value={canonicalUrl}
                     onChange={(e) => setCanonicalUrl(e.target.value)}
                   />
@@ -285,7 +325,7 @@ export function AdminContentSettingsPage({ mode }: { mode: 'content' | 'settings
                     <input id="lgpd-dpo-email" type="email" value={dpoEmail} onChange={(e) => setDpoEmail(e.target.value)} />
                   </div>
                   <div className="field">
-                    <label htmlFor="lgpd-ret-contact">Retenção de mensagens de contato (dias)</label>
+                    <label htmlFor="lgpd-ret-contact">Retenção de contatos e reservas (dias)</label>
                     <input
                       id="lgpd-ret-contact"
                       type="number"

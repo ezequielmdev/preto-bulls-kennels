@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { Eye, EyeOff, Trash2, Upload } from 'lucide-react';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { useSeo } from '@/hooks/useSeo';
@@ -22,6 +22,7 @@ export function AdminGalleryPage() {
   const [caption, setCaption] = useState('');
   const [altText, setAltText] = useState('');
   const [file, setFile] = useState<File | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [isPublished, setIsPublished] = useState(true);
   const [deleteTarget, setDeleteTarget] = useState<GalleryItem | null>(null);
 
@@ -65,6 +66,7 @@ export function AdminGalleryPage() {
       setCaption('');
       setAltText('');
       setFile(null);
+      if (fileInputRef.current) fileInputRef.current.value = '';
       await load();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao enviar fotografia.');
@@ -74,15 +76,25 @@ export function AdminGalleryPage() {
   }
 
   async function handleToggle(item: GalleryItem) {
-    await toggleGalleryItemPublish(item.id, !item.is_published);
-    setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, is_published: !i.is_published } : i)));
+    setError(null);
+    try {
+      await toggleGalleryItemPublish(item.id, !item.is_published);
+      setItems((prev) => prev.map((i) => (i.id === item.id ? { ...i, is_published: !i.is_published } : i)));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao atualizar publicação da imagem.');
+    }
   }
 
   async function handleConfirmDelete() {
     if (!deleteTarget) return;
-    await deleteGalleryItem(deleteTarget);
-    setItems((prev) => prev.filter((i) => i.id !== deleteTarget.id));
-    setDeleteTarget(null);
+    setError(null);
+    try {
+      await deleteGalleryItem(deleteTarget);
+      setItems((prev) => prev.filter((i) => i.id !== deleteTarget.id));
+      setDeleteTarget(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao excluir imagem da galeria.');
+    }
   }
 
   return (
@@ -131,6 +143,7 @@ export function AdminGalleryPage() {
               <div className="field">
                 <label htmlFor="gal-file">Imagem (JPG, PNG ou WebP) *</label>
                 <input
+                  ref={fileInputRef}
                   id="gal-file"
                   type="file"
                   accept="image/jpeg,image/png,image/webp"

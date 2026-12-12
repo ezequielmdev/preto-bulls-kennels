@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Eye, EyeOff, Trash2 } from 'lucide-react';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { useSeo } from '@/hooks/useSeo';
 import { deleteTestimonial, fetchAdminTestimonials, saveTestimonial } from '@/services/adminApi';
@@ -86,11 +86,45 @@ export function AdminTestimonialsPage() {
     }
   }
 
+  async function handleTogglePublish(item: Testimonial) {
+    setError(null);
+    const nextPublished = !item.is_published;
+    if (nextPublished && !item.has_publication_consent) {
+      setError('Não é permitido publicar um depoimento sem autorização expressa do cliente registrada (LGPD).');
+      return;
+    }
+    try {
+      const updated = await saveTestimonial(
+        {
+          client_name: item.client_name,
+          client_city: item.client_city,
+          animal_reference: item.animal_reference,
+          content: item.content,
+          photo_url: item.photo_url,
+          photo_storage_path: item.photo_storage_path,
+          has_publication_consent: item.has_publication_consent,
+          consent_recorded_at: item.consent_recorded_at,
+          consent_notes: item.consent_notes,
+          is_published: nextPublished,
+        },
+        item.id,
+      );
+      setItems((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao alterar publicação do depoimento.');
+    }
+  }
+
   async function handleConfirmDelete() {
     if (!deleteTarget) return;
-    await deleteTestimonial(deleteTarget);
-    setDeleteTarget(null);
-    await load();
+    setError(null);
+    try {
+      await deleteTestimonial(deleteTarget);
+      setDeleteTarget(null);
+      await load();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Erro ao excluir depoimento.');
+    }
   }
 
   return (
@@ -165,7 +199,15 @@ export function AdminTestimonialsPage() {
                 <div style={{ fontSize: '0.78rem', color: t.has_publication_consent ? '#6ee7b7' : '#fca5a5' }}>
                   Autorização registrada: {t.has_publication_consent ? 'Sim' : 'Não'}
                 </div>
-                <div>
+                <div style={{ display: 'flex', gap: '0.45rem', flexWrap: 'wrap' }}>
+                  <button
+                    type="button"
+                    className={`btn btn-sm ${t.is_published ? 'btn-primary' : 'btn-secondary'}`}
+                    onClick={() => void handleTogglePublish(t)}
+                  >
+                    {t.is_published ? <Eye size={13} /> : <EyeOff size={13} />}
+                    {t.is_published ? 'Publicado' : 'Publicar'}
+                  </button>
                   <button
                     type="button"
                     className="btn btn-danger btn-sm"

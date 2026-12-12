@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertTriangle, Plus, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, CalendarCheck, Plus, ShieldCheck } from 'lucide-react';
 import { useSeo } from '@/hooks/useSeo';
 import { fetchDashboardMetrics, type DashboardMetrics } from '@/services/adminApi';
 import { formatDateTimePtBr } from '@/utils/format';
@@ -42,10 +42,16 @@ export function AdminDashboardPage() {
             Visão geral do plantel, publicações, privacidade LGPD e auditoria.
           </p>
         </div>
-        <Link to="/admin/animais/novo" className="btn btn-primary">
-          <Plus size={16} aria-hidden="true" />
-          CADASTRAR NOVO ANIMAL
-        </Link>
+        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.6rem' }}>
+          <Link to="/admin/reservas" className="btn btn-secondary">
+            <CalendarCheck size={16} aria-hidden="true" />
+            VER RESERVAS
+          </Link>
+          <Link to="/admin/animais/novo" className="btn btn-primary">
+            <Plus size={16} aria-hidden="true" />
+            CADASTRAR NOVO ANIMAL
+          </Link>
+        </div>
       </div>
 
       {error && <div className="alert alert--error">{error}</div>}
@@ -54,10 +60,16 @@ export function AdminDashboardPage() {
       {metrics && (
         <>
           <div className="stat-grid">
-            <div className="stat-card">
+            <Link to="/admin/reservas" className="stat-card" style={{ display: 'block', borderColor: 'rgba(245, 184, 50, 0.55)' }}>
+              <div className="stat-card__label">Reservas Pendentes</div>
+              <div className="stat-card__value" style={{ color: 'var(--accent-gold-bright)' }}>
+                {metrics.pendingReservations}
+              </div>
+            </Link>
+            <Link to="/admin/animais" className="stat-card" style={{ display: 'block' }}>
               <div className="stat-card__label">Total de Animais</div>
               <div className="stat-card__value">{metrics.totalAnimals}</div>
-            </div>
+            </Link>
             <div className="stat-card">
               <div className="stat-card__label">Filhotes Disponíveis</div>
               <div className="stat-card__value" style={{ color: '#6ee7b7' }}>
@@ -65,10 +77,14 @@ export function AdminDashboardPage() {
               </div>
             </div>
             <div className="stat-card">
-              <div className="stat-card__label">Adultos Disponíveis</div>
-              <div className="stat-card__value" style={{ color: '#93c5fd' }}>
-                {metrics.availableAdults}
+              <div className="stat-card__label">Plantel (Pais)</div>
+              <div className="stat-card__value" style={{ color: 'var(--accent-gold-soft)' }}>
+                {metrics.plantelCount}
               </div>
+            </div>
+            <div className="stat-card">
+              <div className="stat-card__label">Adultos Disponíveis</div>
+              <div className="stat-card__value">{metrics.availableAdults}</div>
             </div>
             <div className="stat-card">
               <div className="stat-card__label">Reservados</div>
@@ -84,20 +100,14 @@ export function AdminDashboardPage() {
               <div className="stat-card__label">Anúncios Publicados</div>
               <div className="stat-card__value">{metrics.publishedListings}</div>
             </div>
-            <Link to="/admin/reservas" className="stat-card" style={{ display: 'block', borderColor: 'rgba(0, 194, 255, 0.5)' }}>
-              <div className="stat-card__label">Reservas Pendentes</div>
-              <div className="stat-card__value" style={{ color: 'var(--accent-gold-bright)' }}>
-                {metrics.pendingReservations}
-              </div>
-            </Link>
-            <div className="stat-card">
+            <Link to="/admin/lgpd" className="stat-card" style={{ display: 'block' }}>
               <div className="stat-card__label">Contatos Novos</div>
               <div className="stat-card__value">{metrics.unreadContacts}</div>
-            </div>
-            <div className="stat-card">
+            </Link>
+            <Link to="/admin/lgpd" className="stat-card" style={{ display: 'block' }}>
               <div className="stat-card__label">Solicitações LGPD</div>
               <div className="stat-card__value">{metrics.pendingLgpdRequests}</div>
-            </div>
+            </Link>
           </div>
 
           {metrics.unresolvedAlerts > 0 && (
@@ -119,7 +129,7 @@ export function AdminDashboardPage() {
                   <h2 className="font-heading" style={{ margin: 0, fontSize: '1.05rem' }}>
                     Atividades Administrativas Recentes
                   </h2>
-                  <Link to="/admin/auditoria" style={{ color: '#93c5fd', fontSize: '0.84rem' }}>
+                  <Link to="/admin/auditoria" style={{ color: 'var(--accent-gold-bright)', fontSize: '0.84rem' }}>
                     Ver auditoria completa
                   </Link>
                 </div>
@@ -152,7 +162,7 @@ export function AdminDashboardPage() {
                   <h2 className="font-heading" style={{ margin: 0, fontSize: '1.05rem' }}>
                     Monitoramento de Segurança
                   </h2>
-                  <Link to="/admin/seguranca" style={{ color: '#93c5fd', fontSize: '0.84rem' }}>
+                  <Link to="/admin/seguranca" style={{ color: 'var(--accent-gold-bright)', fontSize: '0.84rem' }}>
                     Abrir segurança
                   </Link>
                 </div>

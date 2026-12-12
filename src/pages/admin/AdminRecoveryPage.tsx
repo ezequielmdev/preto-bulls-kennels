@@ -56,7 +56,7 @@ export function AdminRecoveryPage() {
                 </button>
               </form>
             )}
-            <Link to="/admin/login" style={{ color: '#93c5fd', fontSize: '0.86rem' }}>
+            <Link to="/admin/login" style={{ color: 'var(--accent-gold-bright)', fontSize: '0.86rem' }}>
               Voltar ao login
             </Link>
           </div>

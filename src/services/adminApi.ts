@@ -25,6 +25,7 @@ export interface DashboardMetrics {
   totalAnimals: number;
   availablePuppies: number;
   availableAdults: number;
+  plantelCount: number;
   reserved: number;
   sold: number;
   publishedListings: number;
@@ -100,7 +101,7 @@ export async function deletePublicMediaPaths(paths: string[]): Promise<void> {
 export async function fetchDashboardMetrics(): Promise<DashboardMetrics> {
   const supabase = requireSupabaseClient();
   const [animalsRes, logsRes, alertsRes, lgpdRes, contactsRes, reservationsRes] = await Promise.all([
-    supabase.from('animals').select('category, availability, is_published'),
+    supabase.from('animals').select('category, availability, is_published, is_plantel'),
     supabase.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(12),
     supabase.from('security_events').select('*').order('created_at', { ascending: false }).limit(8),
     supabase.from('lgpd_requests').select('id', { count: 'exact', head: true }).in('status', ['pendente', 'em_analise']),
@@ -119,6 +120,7 @@ export async function fetchDashboardMetrics(): Promise<DashboardMetrics> {
     category: string;
     availability: string;
     is_published: boolean;
+    is_plantel?: boolean;
   }>;
 
   const recentAlerts = (alertsRes.data ?? []) as SecurityEvent[];
@@ -127,6 +129,7 @@ export async function fetchDashboardMetrics(): Promise<DashboardMetrics> {
     totalAnimals: animals.length,
     availablePuppies: animals.filter((a) => a.category === 'filhote' && a.availability === 'disponivel').length,
     availableAdults: animals.filter((a) => a.category === 'adulto' && a.availability === 'disponivel').length,
+    plantelCount: animals.filter((a) => a.category === 'adulto' && a.is_plantel).length,
     reserved: animals.filter((a) => a.availability === 'reservado').length,
     sold: animals.filter((a) => a.availability === 'vendido').length,
     publishedListings: animals.filter((a) => a.is_published).length,
