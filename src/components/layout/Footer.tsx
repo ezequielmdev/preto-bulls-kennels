@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Instagram, MapPin, MessageCircle } from 'lucide-react';
+import { Facebook, Instagram, MapPin, MessageCircle, Youtube } from 'lucide-react';
 import { BRAND_CONSTANTS } from '@/config/env';
 import { useSite } from '@/contexts/SiteContext';
 import { buildWhatsAppUrl, WHATSAPP_MESSAGES } from '@/utils/security';
@@ -63,6 +63,24 @@ export function Footer() {
               >
                 <Instagram size={15} aria-hidden="true" />
                 {settings.instagram_handle}
+              </a>
+              <a
+                href={BRAND_CONSTANTS.youtubeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-pill footer-pill--yt"
+              >
+                <Youtube size={15} aria-hidden="true" />
+                YouTube
+              </a>
+              <a
+                href={BRAND_CONSTANTS.facebookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="footer-pill footer-pill--fb"
+              >
+                <Facebook size={15} aria-hidden="true" />
+                Facebook
               </a>
             </div>
           </div>
@@ -128,6 +146,30 @@ export function Footer() {
                 >
                   <Instagram size={16} className="footer-contact-icon" aria-hidden="true" />
                   <span>{settings.instagram_handle}</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={BRAND_CONSTANTS.youtubeUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  draggable={false}
+                  className="footer-contact-row footer-contact-row--link"
+                >
+                  <Youtube size={16} className="footer-contact-icon footer-contact-icon--yt" aria-hidden="true" />
+                  <span>YouTube: {BRAND_CONSTANTS.youtubeHandle}</span>
+                </a>
+              </li>
+              <li>
+                <a
+                  href={BRAND_CONSTANTS.facebookUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  draggable={false}
+                  className="footer-contact-row footer-contact-row--link"
+                >
+                  <Facebook size={16} className="footer-contact-icon footer-contact-icon--fb" aria-hidden="true" />
+                  <span>Facebook: {BRAND_CONSTANTS.facebookHandle}</span>
                 </a>
               </li>
             </ul>

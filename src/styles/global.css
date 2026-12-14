@@ -1110,6 +1110,18 @@ textarea {
   color: var(--accent-gold-soft);
 }
 
+.footer-pill--yt {
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(248, 113, 113, 0.42);
+  color: #fca5a5;
+}
+
+.footer-pill--fb {
+  background: rgba(59, 130, 246, 0.14);
+  border: 1px solid rgba(96, 165, 250, 0.42);
+  color: #bfdbfe;
+}
+
 .footer-pill:hover {
   transform: translateY(-1px);
 }
@@ -1187,6 +1199,14 @@ textarea {
 
 .footer-contact-icon--wa {
   color: #4ade80;
+}
+
+.footer-contact-icon--yt {
+  color: #f87171;
+}
+
+.footer-contact-icon--fb {
+  color: #60a5fa;
 }
 
 .footer-bottom {

@@ -53,7 +53,11 @@ export function HomePage() {
         addressRegion: 'RS',
         addressCountry: 'BR',
       },
-      sameAs: [BRAND_CONSTANTS.instagramUrl],
+      sameAs: [
+        BRAND_CONSTANTS.instagramUrl,
+        BRAND_CONSTANTS.youtubeUrl,
+        BRAND_CONSTANTS.facebookUrl,
+      ],
     },
   });
 
